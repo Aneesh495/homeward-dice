@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <link rel="stylesheet" href="/style.css">
+  <title>Homeward Dice</title>
+</head>
+<body>
+  <header class="masthead">
+    <a class="brand" href="/" aria-label="Homeward Dice home"><span class="brand-mark" aria-hidden="true">✦</span>Homeward Dice</a>
+    <div class="mast-actions">
+      <button id="setup-toggle" type="button">New table</button>
+      <button id="invite-toggle" type="button" hidden>Invites</button>
+    </div>
+  </header>
+  <main>
+    <div class="heading">
+      <div>
+        <div class="eyebrow">LUDO RULES LAB</div>
+        <h1 id="page-title">The race home.</h1>
+      </div>
+      <div id="live-badge" class="status-chip" hidden></div>
+    </div>
+
+    <section id="setup" class="setup-grid" aria-labelledby="setup-title">
+      <form id="setup-form" class="panel setup-form">
+        <h2 id="setup-title">Set up a table</h2>
+        <div class="fields">
+          <label>Table <select name="mode"><option value="local">Local pass-and-play</option><option value="private">Private room</option></select></label>
+          <label>Seats <select name="seats"><option>2</option><option>3</option><option>4</option></select></label>
+          <label>Rules <select name="profile" id="profile"></select></label>
+          <label>Pawns per seat <select name="pieces"><option>4</option><option>3</option><option>2</option><option>1</option></select></label>
+        </div>
+        <p id="profile-note" class="muted small"></p>
+        <fieldset id="custom" hidden><legend>Custom rules</legend>
+          <div class="fields">
+            <label>Exit face <select name="exit"><option>6</option><option>1</option></select></label>
+            <label>Home entry <select name="home"><option value="exact">Exact</option><option value="bounce">Bounce</option><option value="clamp">Clamp</option></select></label>
+          </div>
+          <div id="rule-flags" class="checks"></div>
+        </fieldset>
+        <fieldset><legend>Seat controls</legend><div id="seat-controls" class="fields"></div></fieldset>
+        <label class="check"><input name="study" type="checkbox"> Allow analysis and odds in this table</label>
+        <button type="submit" class="primary">Start table</button>
+      </form>
+      <aside class="panel puzzle-list">
+        <h2>Study a position</h2>
+        <div id="puzzles"></div>
+      </aside>
+    </section>
+
+    <section id="match" class="match-layout" hidden aria-label="Ludo table">
+      <div class="panel board-panel">
+        <div class="board-heading">
+          <div><div class="eyebrow" id="profile-name"></div><h2 id="board-title">The board</h2></div>
+          <span id="event-count" class="small muted"></span>
+        </div>
+        <div id="board" class="board" aria-label="Board, pawn markers and routes"></div>
+        <div id="seat-status" class="seat-status"></div>
+      </div>
+      <aside class="side">
+        <section class="panel current">
+          <div class="eyebrow" id="turn-caption">CURRENT TURN</div>
+          <div class="turn-row">
+            <div><h2 id="turn"></h2><p id="phase" class="muted small"></p></div>
+            <div id="die" class="die" aria-label="No current roll"></div>
+          </div>
+          <button id="roll" class="primary" type="button">Roll die <span aria-hidden="true">↗</span></button>
+          <div id="moves" class="move-list"></div>
+        </section>
+        <section class="panel details" aria-label="Position details">
+          <div class="tab-row" aria-label="Detail views">
+            <button id="timeline-tab" type="button" aria-pressed="true">Timeline</button>
+            <button id="study-tab" type="button" aria-pressed="false">Study</button>
+            <button id="fair-tab" type="button" aria-pressed="false">Fairness</button>
+          </div>
+          <div id="timeline-panel" class="tab-panel">
+            <div class="replay-controls">
+              <button type="button" id="prev" aria-label="Previous event">←</button>
+              <input type="range" id="scrub" min="0" value="0" max="0" aria-label="Replay position">
+              <button type="button" id="next" aria-label="Next event">→</button>
+              <button type="button" id="live">Live</button>
+            </div>
+            <ol id="timeline" class="timeline"></ol>
+          </div>
+          <div id="study-panel" class="tab-panel" hidden>
+            <p id="lesson" class="small muted"></p>
+            <div class="study-controls">
+              <label>Simulated opponents <select id="policy"><option value="mixture">Mixture</option><option value="strategic">Strategic</option><option value="greedy">Greedy</option><option value="random">Random</option></select></label>
+              <button id="analyze" type="button" class="primary">Analyze position</button>
+              <button id="compare" type="button" hidden>Compare pinned profiles</button>
+            </div>
+            <div id="analysis" class="results" aria-live="polite"></div>
+            <div id="comparison" class="results"></div>
+          </div>
+          <div id="fair-panel" class="tab-panel" hidden>
+            <dl id="fairness"></dl>
+            <button id="export" type="button">Download replay</button>
+          </div>
+        </section>
+      </aside>
+    </section>
+    <p id="status" class="status" role="status" aria-live="polite"></p>
+    <dialog id="invites"><form method="dialog">
+      <div class="dialog-title"><h2>Table invites</h2><button>Close</button></div>
+      <p class="muted small">Anyone with a seat link can play that seat. The spectator link can watch and export the replay.</p>
+      <div id="invite-list"></div>
+    </form></dialog>
+  </main>
+  <script type="module" src="/app.mjs"></script>
+</body>
+</html>
