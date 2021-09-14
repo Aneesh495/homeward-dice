@@ -1,0 +1,82 @@
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import { board } from '../src/board.mjs';
+import { config, profiles } from '../src/rules.mjs';
+import { initial, roll, advance, legalMoves } from '../src/engine.mjs';
+import { puzzles, puzzleConfig } from '../src/puzzles.mjs';
+import { exactStudy } from '../src/exact.mjs';
+import { sampleStudy } from '../src/bots.mjs';
+import { auditNegatives, independentResult, roomGate } from '../tools/room-gates.mjs';
+import { exactGate } from '../tools/engine-gates.mjs';
+import { fixture } from '../tools/seeded.mjs';
+
+function setup(profile, inputs = {}) {
+  return config({ version: 1, seats: 2, profile, ...inputs });
+}
+
+test('configuration rejects unknown versions, mutated profiles and unsupported customs', () => {
+  assert.throws(() => setup('travel', { version: 2 }), { code: 'invalid_config' });
+  assert.throws(() => setup('travel', { rules: profiles.refuge.rules }), { code: 'invalid_config' });
+  assert.throws(() => setup('custom', { rules: { ...profiles.travel.rules, blockade: true } }), { code: 'invalid_config' });
+  assert.throws(() => setup('travel', { unknown: true }), { code: 'invalid_config' });
+  assert.deepEqual(config(setup('travel')), setup('travel'));
+});
+
+test('edition adaptation launches on a six, passes occupied squares, bars own landings and bounces', () => {
+  const cfg = setup('travel');
+  const start = initial(cfg);
+  assert.equal(roll(cfg, start, 5).turn, 1);
+  assert.equal(advance(cfg, roll(cfg, start, 6), 3).pawns[0][3], 0);
+  const state = { ...start, pawns: [[0, 2, 55, -1], [-1, -1, -1, -1]] };
+  assert.equal(legalMoves(cfg, state, 2).find(item => item.pawn === 0), undefined);
+  assert.equal(legalMoves(cfg, state, 3).find(item => item.pawn === 0).to, 3);
+  const bounced = legalMoves(cfg, state, 3).find(item => item.pawn === 2);
+  assert.deepEqual(bounced.path, [56, 55, 54]);
+  assert.equal(bounced.finish, false);
+});
+
+test('blockades stop opponent paths, protection allows sharing, and Relay bonuses are single', () => {
+  const cfg = setup('blockade', { pieces: 2 });
+  const state = { ...initial(cfg), pawns: [[2, 56], [30, 30]] };
+  assert.equal(legalMoves(cfg, state, 4).length, 0);
+  const refuge = puzzleConfig(puzzles.crossroads, 'refuge');
+  const moves = legalMoves(refuge, puzzles.crossroads.state, 4);
+  assert.equal(moves[0].captured.length, 1);
+  assert.equal(moves[1].safe, true);
+  assert.equal(moves[1].captured.length, 0);
+  assert.equal(moves[2].finish, true);
+  assert.equal(moves[2].to, board(refuge).goal);
+  const relay = setup('relay', { pieces: 1 });
+  const pending = roll(relay, { ...initial(relay), pawns: [[50], [51]] }, 6);
+  assert.equal(legalMoves(relay, pending)[0].extra, true);
+  assert.equal(advance(relay, pending, 0).winner, 0);
+});
+
+test('rational equity falls within independently computed absorbing-chain bounds', () => {
+  assert.equal(exactGate().length, 10);
+  assert.throws(() => exactStudy(setup('travel'), initial(setup('travel'))), { code: 'outside_exact_slice' });
+});
+
+test('sampling is seeded, vector-valued and reports every cutoff', () => {
+  const cfg = setup('refuge', { seats: 4, pieces: 1 });
+  const state = roll(cfg, initial(cfg), 6);
+  const options = { trials: 8, horizon: 16, seed: 11 };
+  const result = sampleStudy(cfg, state, options);
+  assert.deepEqual(result, sampleStudy(cfg, state, options));
+  const row = result.choices[0];
+  assert.equal(row.equity.length, 4);
+  assert.equal(row.equity.reduce((a, b) => a + b), 1);
+  assert.equal(Object.values(row.stops).reduce((a, b) => a + b), 8);
+});
+
+test('independent replay and semantic rechain controls reject modified completed evidence', () => {
+  const packet = fixture(setup('sprint', { track: 8, homeLength: 2, pieces: 2 }), '1'.repeat(64));
+  assert.equal(independentResult(packet).winner, packet.result.winner);
+  assert.equal(auditNegatives(packet).length, 5);
+});
+
+test('full HTTP room matrix covers local and private play, bots and rejoin after a torn write', { timeout: 120_000 }, async () => {
+  const result = await roomGate();
+  assert.equal(result.modes.length, 12);
+  assert.equal(result.fixtures.length, 3);
+});

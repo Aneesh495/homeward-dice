@@ -42,8 +42,13 @@ const yardOffsets = [[0, 0], [2, 0], [0, 3], [2, 3]];
 
 function coordinate(node, cfg) {
   const graph = board(cfg);
-  if (node.kind === 'track') return cells[node.number];
-  if (node.kind === 'lane') return rotate([node.number + 1, 7], graph.colors[node.seat]);
+  if (node.kind === 'track') {
+    const arm = cfg.track / 4;
+    const section = Math.floor(node.number / arm);
+    const slot = Math.round((node.number % arm) * 12 / (arm - 1));
+    return cells[section * 13 + slot];
+  }
+  if (node.kind === 'lane') return rotate([1 + Math.floor(node.number * 5 / (cfg.homeLength - 1)), 7], graph.colors[node.seat]);
   if (node.kind === 'home') return rotate([6, 7], graph.colors[node.seat]);
   return yardLocations[graph.colors[node.seat]];
 }

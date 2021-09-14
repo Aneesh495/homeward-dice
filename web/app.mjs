@@ -115,6 +115,8 @@ async function connect(id, credential, invites = null) {
   }
   room = { id, credential, invites, after: 0, frames: [], events: [], cursor: null, view: null, comparison: null };
   tab('timeline');
+  clearStudy();
+  byId('comparison').replaceChildren();
   const current = room;
   await refresh(current);
   if (current === room && room.view) openMatch();
