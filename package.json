@@ -14,14 +14,17 @@
     "src",
     "web",
     "fixtures",
-    "LICENSE"
+    "LICENSE",
+    "docs"
   ],
   "scripts": {
     "start": "node src/cli.mjs serve",
     "demo": "node src/cli.mjs demo",
     "test": "node --test test/*.test.mjs",
     "acceptance": "node tools/evidence.mjs capture",
-    "verify": "node tools/evidence.mjs verify"
+    "verify": "node tools/evidence.mjs verify",
+    "bootstrap": "bash tools/bootstrap.sh",
+    "release": "bash tools/package.sh"
   },
   "license": "MIT",
   "devDependencies": {
