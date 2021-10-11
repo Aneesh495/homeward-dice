@@ -83,7 +83,7 @@ export function append(session, { event, state }) {
   session.cursor += Number(event.type === 'roll');
 }
 
-export function replay(bundle, { allowPrefix = false, scenario = null } = {}) {
+export function replay(bundle, { allowPrefix = false, scenario = null, recovering = false } = {}) {
   assertKeys(bundle, ['head', 'events', 'seed', 'result'], 'invalid_bundle');
   const { head, events, seed, result } = bundle;
   assertKeys(head, ['version', 'id', 'config', 'label', 'start', 'starter', 'commitment'], 'invalid_header');
@@ -106,11 +106,13 @@ export function replay(bundle, { allowPrefix = false, scenario = null } = {}) {
       whole(head.starter.block, 0, 63) && whole(head.starter.offset, 0, 31),
     'invalid_starter', 'Bad setup draw.');
   } else {
-    requireGame(head.starter === null && head.start === scenario.state.turn,
+    requireGame(head.starter === null && head.start === scenario.state.turn &&
+      scenario.allowed.includes(cfg.profile) &&
+      digest(cfg) === digest(config({ version: 1, profile: cfg.profile, ...scenario.setup, study: true })),
       'invalid_starter', 'Study setup differs from the pinned puzzle.');
   }
   requireGame(Array.isArray(events) && events.length <= MAX_EVENTS, 'invalid_bundle', 'Invalid event count.');
-  const session = startSession(head, scenario?.state);
+  const session = startSession(head, head.label === 'match' ? undefined : scenario.state);
   const seen = new Set();
   for (const event of events) {
     const state = decodePayload(session, event, seed);
@@ -118,8 +120,9 @@ export function replay(bundle, { allowPrefix = false, scenario = null } = {}) {
     seen.add(event.request);
     append(session, { event, state });
   }
-  requireGame(result === null ? allowPrefix : terminal(session.state) && digest(result) === digest(session.state),
-    'invalid_result', 'Replay does not produce the claimed result.');
+  requireGame(result === null ? allowPrefix && (recovering || !seed && !terminal(session.state)) :
+    Boolean(seed) && terminal(session.state) && digest(result) === digest(session.state),
+  'invalid_result', 'Replay does not produce the claimed result.');
   return session;
 }
 

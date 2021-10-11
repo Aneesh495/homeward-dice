@@ -1,4 +1,4 @@
-import { closeSync, existsSync, fsyncSync, mkdirSync, openSync, readFileSync, readdirSync, renameSync, statSync, truncateSync, writeFileSync } from 'node:fs';
+import { closeSync, existsSync, fsyncSync, mkdirSync, mkdtempSync, openSync, readFileSync, readdirSync, renameSync, rmSync, statSync, truncateSync, unlinkSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { append, digest, exportSession, header, makeEvent, replay, secret, startSession } from './audit.mjs';
 import { chooseBot } from './bots.mjs';
@@ -77,6 +77,13 @@ export class RoomStore {
     mkdirSync(directory, { recursive: true, mode: 0o700 });
     const entries = readdirSync(directory).filter(id => idPattern.test(id)).sort();
     requireGame(entries.length <= capacity, 'capacity', 'Room directory exceeds its supported capacity.');
+    this.lock = join(directory, '.writer.lock');
+    try {
+      store(this.lock, String(process.pid) + '\n', 'wx');
+    } catch (error) {
+      if (error.code !== 'EEXIST') throw error;
+      requireGame(false, 'writer_lock', 'Room storage already has a writer lock. Check the operator runbook.', 503);
+    }
     for (const id of entries) {
       try {
         const path = join(directory, id);
@@ -88,7 +95,7 @@ export class RoomStore {
         const scenario = puzzles[meta.head.label];
         const events = readJournal(file);
         const session = replay({ head: meta.head, events, seed: meta.seed, result: null },
-          { allowPrefix: true, scenario });
+          { allowPrefix: true, scenario, recovering: true });
         const room = roomState(session, meta, file, scenario);
         this.rooms.set(id, room);
         this.schedule(room);
@@ -121,10 +128,19 @@ export class RoomStore {
     const meta = { head, seed, mode, agents, access };
     const path = join(this.directory, id);
     const file = join(path, 'events.jsonl');
-    mkdirSync(path, { mode: 0o700 });
-    store(file, '', 'wx');
-    writeMetadata(path, meta);
-    syncDirectory(this.directory);
+    const stage = mkdtempSync(join(this.directory, '.creating-'));
+    let published = false;
+    try {
+      store(join(stage, 'events.jsonl'), '', 'wx');
+      writeMetadata(stage, meta);
+      renameSync(stage, path);
+      published = true;
+      syncDirectory(this.directory);
+    } catch (error) {
+      if (published) this.unavailable.add(id);
+      else rmSync(stage, { recursive: true, force: true });
+      throw error;
+    }
     const room = roomState(startSession(head, scenario?.state), meta, file, scenario);
     this.rooms.set(id, room);
     this.schedule(room);
@@ -233,5 +249,9 @@ export class RoomStore {
 
   close() {
     for (const room of this.rooms.values()) clearTimeout(room.timer);
+    if (this.lock) {
+      unlinkSync(this.lock);
+      this.lock = null;
+    }
   }
 }
