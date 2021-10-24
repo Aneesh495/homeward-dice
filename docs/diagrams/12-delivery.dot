@@ -1,0 +1,18 @@
+digraph {
+  rankdir=LR;
+  graph [label="Source-bound release", labelloc=t, fontname="Helvetica", bgcolor="#fff8ef", pad=0.26];
+  node [shape=box, style="rounded,filled", fillcolor="#f2d9ce", color="#664652", fontname="Helvetica", margin="0.18,0.12"];
+  edge [color="#775967", fontname="Helvetica", fontsize=10];
+  n0 [label="Tagged commit"];
+  n1 [label="Capture campaign"];
+  n2 [label="Independent verifier"];
+  n3 [label="Packaged offline smoke"];
+  n4 [label="Checksummed draft"];
+  n5 [label="Published prerelease"];
+  n0 -> n1 [label="tracked inputs"];
+  n1 -> n2 [label="raw records"];
+  n0 -> n3 [label="runnable package"];
+  n2 -> n4 [label="verified evidence"];
+  n3 -> n4 [label="install log"];
+  n4 -> n5 [label="compare hosted bytes"];
+}

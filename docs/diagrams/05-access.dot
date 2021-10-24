@@ -1,0 +1,18 @@
+digraph {
+  rankdir=LR;
+  graph [label="Private room capabilities", labelloc=t, fontname="Helvetica", bgcolor="#fff8ef", pad=0.26];
+  node [shape=box, style="rounded,filled", fillcolor="#f2d9ce", color="#664652", fontname="Helvetica", margin="0.18,0.12"];
+  edge [color="#775967", fontname="Helvetica", fontsize=10];
+  n0 [label="Creator"];
+  n1 [label="Seat invite A"];
+  n2 [label="Seat invite B"];
+  n3 [label="Spectator invite"];
+  n4 [label="Poll or export"];
+  n5 [label="Command endpoint"];
+  n0 -> n1 [label="share"];
+  n0 -> n2 [label="share"];
+  n0 -> n3 [label="share"];
+  n1 -> n5 [label="when seat A acts"];
+  n2 -> n5 [label="when seat B acts"];
+  n3 -> n4 [label="read access"];
+}

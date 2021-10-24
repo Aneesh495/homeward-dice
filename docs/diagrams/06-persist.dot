@@ -1,0 +1,17 @@
+digraph {
+  rankdir=LR;
+  graph [label="Durable command lifecycle", labelloc=t, fontname="Helvetica", bgcolor="#fff8ef", pad=0.26];
+  node [shape=box, style="rounded,filled", fillcolor="#f2d9ce", color="#664652", fontname="Helvetica", margin="0.18,0.12"];
+  edge [color="#775967", fontname="Helvetica", fontsize=10];
+  n0 [label="Command and cursor"];
+  n1 [label="Authorize and reduce"];
+  n2 [label="Append and fsync"];
+  n3 [label="Update memory and reply"];
+  n4 [label="Restart replay"];
+  n5 [label="Hold damaged room"];
+  n0 -> n1 [label="validate"];
+  n1 -> n2 [label="accepted event"];
+  n2 -> n3 [label="durable"];
+  n2 -> n4 [label="journal"];
+  n4 -> n5 [label="bad complete record"];
+}

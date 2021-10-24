@@ -1,0 +1,17 @@
+digraph {
+  rankdir=LR;
+  graph [label="Chance and choice", labelloc=t, fontname="Helvetica", bgcolor="#fff8ef", pad=0.26];
+  node [shape=box, style="rounded,filled", fillcolor="#f2d9ce", color="#664652", fontname="Helvetica", margin="0.18,0.12"];
+  edge [color="#775967", fontname="Helvetica", fontsize=10];
+  n0 [label="Roll phase"];
+  n1 [label="Uniform face"];
+  n2 [label="Choice phase"];
+  n3 [label="Next seat or bonus"];
+  n4 [label="Result"];
+  n0 -> n1 [label="draw receipt"];
+  n1 -> n2 [label="at least one move"];
+  n1 -> n3 [label="no legal move"];
+  n2 -> n3 [label="apply action"];
+  n3 -> n0 [label="still active"];
+  n2 -> n4 [label="home or last roll"];
+}

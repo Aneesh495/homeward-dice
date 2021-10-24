@@ -1,0 +1,16 @@
+digraph {
+  rankdir=LR;
+  graph [label="Validation at room creation", labelloc=t, fontname="Helvetica", bgcolor="#fff8ef", pad=0.26];
+  node [shape=box, style="rounded,filled", fillcolor="#f2d9ce", color="#664652", fontname="Helvetica", margin="0.18,0.12"];
+  edge [color="#775967", fontname="Helvetica", fontsize=10];
+  n0 [label="Input v1"];
+  n1 [label="Pinned profile"];
+  n2 [label="Custom rule validation"];
+  n3 [label="Canonical config"];
+  n4 [label="Room creation"];
+  n0 -> n1 [label="named"];
+  n0 -> n2 [label="custom"];
+  n1 -> n3 [label="snapshot"];
+  n2 -> n3 [label="typed combination"];
+  n3 -> n4 [label="valid only"];
+}

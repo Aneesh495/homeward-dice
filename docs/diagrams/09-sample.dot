@@ -1,0 +1,17 @@
+digraph {
+  rankdir=LR;
+  graph [label="Finite-horizon study", labelloc=t, fontname="Helvetica", bgcolor="#fff8ef", pad=0.26];
+  node [shape=box, style="rounded,filled", fillcolor="#f2d9ce", color="#664652", fontname="Helvetica", margin="0.18,0.12"];
+  edge [color="#775967", fontname="Helvetica", fontsize=10];
+  n0 [label="Public position"];
+  n1 [label="Choice candidates"];
+  n2 [label="Independent seed sample"];
+  n3 [label="Opponent policy"];
+  n4 [label="Outcome or cutoff"];
+  n5 [label="Equity and win shares"];
+  n0 -> n1 [label="legal actions"];
+  n1 -> n2 [label="same trial seeds"];
+  n2 -> n3 [label="simulated faces"];
+  n3 -> n4 [label="budget"];
+  n4 -> n5 [label="separate counts"];
+}
