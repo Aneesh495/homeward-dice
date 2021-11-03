@@ -75,14 +75,17 @@ export class RoomStore {
     this.rooms = new Map();
     this.unavailable = new Set();
     mkdirSync(directory, { recursive: true, mode: 0o700 });
-    const entries = readdirSync(directory).filter(id => idPattern.test(id)).sort();
-    requireGame(entries.length <= capacity, 'capacity', 'Room directory exceeds its supported capacity.');
     this.lock = join(directory, '.writer.lock');
     try {
       store(this.lock, String(process.pid) + '\n', 'wx');
     } catch (error) {
       if (error.code !== 'EEXIST') throw error;
       requireGame(false, 'writer_lock', 'Room storage already has a writer lock. Check the operator runbook.', 503);
+    }
+    const entries = readdirSync(directory).filter(id => idPattern.test(id)).sort();
+    if (entries.length > capacity) {
+      this.close();
+      requireGame(false, 'capacity', 'Room directory exceeds its supported capacity.');
     }
     for (const id of entries) {
       try {

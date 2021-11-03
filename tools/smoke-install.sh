@@ -4,7 +4,10 @@ asset="$(cd "$(dirname "$1")" && pwd)/$(basename "$1")"
 scratch="$(mktemp -d "${TMPDIR:-/tmp}/homeward-install.XXXXXXXX")"
 server_pid=''
 cleanup() {
-    if [[ -n "$server_pid" ]]; then kill "$server_pid" 2>/dev/null || true; fi
+    if [[ -n "$server_pid" ]]; then
+        kill "$server_pid" 2>/dev/null || true
+        wait "$server_pid" 2>/dev/null || true
+    fi
     rm -rf "$scratch"
 }
 trap cleanup EXIT
@@ -32,7 +35,7 @@ done
 address="$(awk '/^Homeward Dice http/ { print $3 }' server.log)"
 test -n "$address"
 curl --fail --silent "$address/" > index.html
-rg -q '<title>Homeward Dice</title>' index.html
+node -e 'if (!require("fs").readFileSync("index.html", "utf8").includes("<title>Homeward Dice</title>")) process.exit(1)'
 curl --fail --silent "$address/core/engine.mjs" > engine.mjs
 node --check engine.mjs
 printf 'Offline install, demo, three replays, malformed replay and loopback server passed on %s.\n' "$(uname -sm)"

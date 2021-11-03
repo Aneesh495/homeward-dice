@@ -1,0 +1,75 @@
+name: Release evidence
+
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Existing preview tag pointing to this workflow dispatch commit
+        required: true
+        type: string
+
+permissions:
+  contents: write
+
+concurrency:
+  group: homeward-release-${{ inputs.tag }}
+  cancel-in-progress: false
+
+jobs:
+  linux:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 17
+    env:
+      RELEASE_TAG: ${{ inputs.tag }}
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@53b83947a5a98c8d113130e565377fae1a50d02f
+        with:
+          node-version-file: .node-version
+      - name: Check tag and install test tools
+        run: |
+          set -euo pipefail
+          test "$RELEASE_TAG" = "v$(node -p 'require("./package.json").version')"
+          test "$(git rev-parse "refs/tags/$RELEASE_TAG^{commit}")" = "$GITHUB_SHA"
+          npm run bootstrap
+          npm test
+      - name: Capture and verify campaign
+        run: |
+          set -euo pipefail
+          command -v google-chrome
+          npm run acceptance -- .evidence
+          npm run verify -- .evidence
+      - name: Install the tagged package offline
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/homeward-release"
+          npm run release -- "$RUNNER_TEMP/homeward-release"
+          set -o pipefail
+          bash tools/smoke-install.sh "$RUNNER_TEMP"/homeward-release/homeward-dice-*.tgz |
+            tee "$RUNNER_TEMP/homeward-release/install-check.txt"
+          tar -C .evidence -czf "$RUNNER_TEMP/homeward-release/evidence-linux.tar.gz"             index.json rules.json exact.json arena.json rooms.json browser.json verification.json board.png
+          cp docs/release-notes.md "$RUNNER_TEMP/homeward-release/release-notes.md"
+          cd "$RUNNER_TEMP/homeward-release"
+          sha256sum homeward-dice-*.tgz evidence-linux.tar.gz install-check.txt release-notes.md > SHA256SUMS
+          sha256sum -c SHA256SUMS
+      - name: Retain hosted verification artifacts
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
+        with:
+          name: homeward-release-linux
+          path: ${{ runner.temp }}/homeward-release/
+          if-no-files-found: error
+          retention-days: 14
+      - name: Stage draft GitHub prerelease
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          stage="$RUNNER_TEMP/homeward-release"
+          if gh release view "$RELEASE_TAG" --json isDraft > "$RUNNER_TEMP/homeward-draft.json" 2>/dev/null; then
+            node -e 'if (!require(process.argv[1]).isDraft) process.exit(1)' "$RUNNER_TEMP/homeward-draft.json"
+            gh release upload "$RELEASE_TAG" "$stage"/* --clobber
+          else
+            gh release create "$RELEASE_TAG" "$stage"/* --verify-tag --draft --prerelease               --title 'Homeward Dice 0.1.0 Preview 1' --notes-file "$stage/release-notes.md"
+          fi
