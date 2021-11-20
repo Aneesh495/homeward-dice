@@ -11,7 +11,7 @@ Run `npm run acceptance -- .evidence` and `npm run verify -- .evidence` from the
 | G05 | Twelve loopback HTTP matches cover 2–4 seats, local/private access, all-human and mixed bot seating, and study enabled/disabled. Chrome checks keyboard, mobile width, replay, comparison, separate private clients and a full private match. |
 | G06 | Three authored study positions, three full seeded 2–4 seat fixture replays, explicit rules matrix, and an offline package install check. |
 
-The authoritative gate values live in the published evidence, including exact source identity, recorded browser workflows, per-seed outcomes and semantic controls. The initial browser check raced table opening before focusing the roll button. The harness now waits for the roll control to become visible before sending Enter.
+The authoritative gate values live in the published evidence, including exact source identity, recorded browser workflows, per-seed outcomes and semantic controls. One pre-release room run recorded a legitimate bonus-roll finish before every human seat had played (one of three seats acted). The matrix now retains these short matches and retries with an independent room seed, with a hard retry budget and a requirement to exercise every human seat in the accepted match. The initial browser check raced table opening before focusing the roll button. The harness now waits for the roll control to become visible before sending Enter.
 
 ## Tournament methodology and losses
 

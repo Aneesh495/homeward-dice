@@ -1,12 +1,13 @@
 #!/usr/bin/env node
 import { parseArgs } from 'node:util';
-import { mkdtempSync, readFileSync, rmSync } from 'node:fs';
+import { mkdtempSync, readFileSync, rmSync, statSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { createApp } from './server.mjs';
 import { RoomStore } from './rooms.mjs';
 import { puzzles, puzzleConfig } from './puzzles.mjs';
 import { replay, secret } from './audit.mjs';
+import { GameError, isRecord, requireGame } from './rules.mjs';
 
 function output(value) {
   console.log(JSON.stringify(value, null, 2));
@@ -58,7 +59,14 @@ try {
   } else if (command === 'demo') {
     demo();
   } else if (command === 'replay' && file) {
-    const bundle = JSON.parse(readFileSync(file, 'utf8'));
+    requireGame(statSync(file).size <= 6_000_000, 'replay_size', 'Replay exceeds 6 MB.');
+    let bundle;
+    try { bundle = JSON.parse(readFileSync(file, 'utf8')); }
+    catch (error) {
+      if (error instanceof SyntaxError) throw new GameError('invalid_json', 'Expected valid replay JSON.');
+      throw error;
+    }
+    requireGame(isRecord(bundle) && isRecord(bundle.head), 'invalid_bundle', 'Replay header is missing.');
     const scenario = Object.hasOwn(puzzles, bundle.head.label) ? puzzles[bundle.head.label] : null;
     const checked = replay(bundle, { allowPrefix: true, scenario });
     output({ mode: bundle.seed ? 'revealed' : 'prefix', moves: checked.events.length,
