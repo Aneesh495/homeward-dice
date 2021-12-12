@@ -6,10 +6,11 @@ import { initial, roll, advance, legalMoves } from '../src/engine.mjs';
 import { puzzles, puzzleConfig } from '../src/puzzles.mjs';
 import { exactStudy } from '../src/exact.mjs';
 import { sampleStudy } from '../src/bots.mjs';
-import { auditNegatives, independentResult, roomGate } from '../tools/room-gates.mjs';
+import { auditNegatives, independentResult, rechain, roomGate } from '../tools/room-gates.mjs';
 import { exactGate } from '../tools/engine-gates.mjs';
 import { fixture } from '../tools/seeded.mjs';
 import { RoomStore } from '../src/rooms.mjs';
+import { replay, secret } from '../src/audit.mjs';
 import { mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -92,6 +93,37 @@ test('a second writer cannot open active room storage', () => {
     assert.throws(() => new RoomStore(path), { code: 'writer_lock' });
     store.close();
     new RoomStore(path).close();
+  } finally {
+    store.close();
+    rmSync(path, { recursive: true, force: true });
+  }
+});
+
+test('puzzle fixes the opening receipt and keeps later rolls on a private room seed', () => {
+  const path = mkdtempSync(join(tmpdir(), 'homeward-puzzle-test-'));
+  const store = new RoomStore(path);
+  try {
+    const cfg = puzzleConfig(puzzles.crossroads);
+    const create = () => store.create({
+      config: cfg, mode: 'local', agents: ['human', 'human'], puzzle: 'crossroads'
+    });
+    const a = create();
+    const b = create();
+    const result = key => {
+      const event = store.command(key.id, key.active.token, { at: 0, type: 'roll', request: secret(16) }).event;
+      return { receipt: event.receipt, packet: store.export(key.id, key.active.token) };
+    };
+    const left = result(a);
+    const right = result(b);
+    assert.deepEqual(left.receipt, { index: 0, face: 4, block: null, offset: null });
+    assert.deepEqual(left.receipt, right.receipt);
+    assert.notEqual(left.packet.head.commitment, right.packet.head.commitment);
+    assert.equal(left.packet.seed, null);
+    const modified = structuredClone(left.packet);
+    modified.events[0].value = 5;
+    modified.events[0].receipt.face = 5;
+    rechain(modified);
+    assert.throws(() => replay(modified, { allowPrefix: true, scenario: puzzles.crossroads }), { code: 'invalid_receipt' });
   } finally {
     store.close();
     rmSync(path, { recursive: true, force: true });

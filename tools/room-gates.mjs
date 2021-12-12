@@ -70,7 +70,10 @@ export function independentResult(bundle, scenario = null) {
       assert.equal(result.die, 0);
       assert.equal(event.receipt.index, index);
       assert.equal(event.value, event.receipt.face);
-      if (seed) assert.deepEqual(event.receipt, referenceReceipt(seed, index, 6));
+      if (scenario && index === 0) assert.deepEqual(event.receipt, {
+        index: 0, face: scenario.openingFace, block: null, offset: null
+      });
+      else if (seed) assert.deepEqual(event.receipt, referenceReceipt(seed, index, 6));
       result = referenceStep(cfg, result, event.value);
       index++;
     } else {
@@ -233,6 +236,8 @@ export async function roomGate() {
     assert.equal(comparison.face, 4);
     await runCommand(app.url, cross.id, cross.active.token, newCommand(1, 'move', 2));
     const challenge = await http(app.url, urlFor(cross.id, '/export'), { token: cross.active.token });
+    assert.equal(challenge.seed, null);
+    assert.equal(Object.hasOwn(puzzles.crossroads, 'seed'), false);
     const observed = independentResult(challenge, puzzles.crossroads);
     assert.equal(observed.pawns[0][2], 56);
     return { reconnect: { tornTail: true, committed: 1, idempotent: true, spectatorsReadOnly: true,

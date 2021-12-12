@@ -18,7 +18,7 @@ Stop on the first seat that gets all pawns home. This keeps utility consistent w
 
 ## 05. Share one deterministic stream within a room
 
-Generate a random 256-bit seed. Use a SHA-256 commitment and indexed HMAC-SHA-256 blocks with byte rejection to eliminate modulo bias. The setup draw and roll draws have contiguous indices in normal play. Reveal after the result. The server remains trusted to choose a seed honestly and continue accepting commands.
+Generate a random 256-bit seed. Use a SHA-256 commitment and indexed HMAC-SHA-256 blocks with byte rejection to eliminate modulo bias. The setup draw and roll draws have contiguous indices in normal play. A puzzle substitutes its documented opening face at index zero and uses a private stream for the rest of the game. Reveal after the result. The server remains trusted to choose a seed honestly and continue accepting commands.
 
 ## 06. Issue separate role capabilities
 

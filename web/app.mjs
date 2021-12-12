@@ -268,7 +268,8 @@ function render() {
     ['Seed commitment', view.head.commitment],
     ['Starting seat', seatName(cfg, view.head.start) + (view.head.starter ? ' · draw #0' : ' · authored study')],
     ['Last roll receipt', previousRoll ? 'Draw #' + previousRoll.receipt.index + ' · face ' + previousRoll.value +
-      ' · block ' + previousRoll.receipt.block + ' · byte ' + previousRoll.receipt.offset : 'No recorded roll'],
+      (previousRoll.receipt.block === null ? ' · authored opening' :
+        ' · block ' + previousRoll.receipt.block + ' · byte ' + previousRoll.receipt.offset) : 'No recorded roll'],
     ['Event chain tip', at ? room.events[at - 1].hash : 'Header only'],
     ['Seed', view.seed ?? 'Revealed at the end of play']
   ];

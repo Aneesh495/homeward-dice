@@ -31,4 +31,4 @@ Each cell uses 1,000 observed legs. Paired standard errors and raw per-leg count
 
 ## Open coverage
 
-The physical rule sheet does not define the full single-die adaptation, so Travel includes documented digital decisions. Cross-machine internet hosting and Safari/Firefox were outside the exercised deployment matrix. The master brief's flagship source and history thresholds remain open. Publish as a prerelease while those gates are open.
+Study challenges pin only their opening roll. The rest of each challenge uses a private seed. The physical rule sheet does not define the full single-die adaptation, so Travel includes documented digital decisions. Cross-machine internet hosting and Safari/Firefox were outside the exercised deployment matrix. The master brief's flagship source and history thresholds remain open. Publish as a prerelease while those gates are open.

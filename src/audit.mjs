@@ -1,6 +1,7 @@
 import { createHash, createHmac, randomBytes } from 'node:crypto';
 import { advance, initial, roll, terminal } from './engine.mjs';
 import { config, isRecord, MAX_EVENTS, requireGame, whole } from './rules.mjs';
+import { puzzles } from './puzzles.mjs';
 
 export const sha256 = bytes => createHash('sha256').update(bytes).digest('hex');
 export const secret = (bytes = 32) => randomBytes(bytes).toString('hex');
@@ -43,6 +44,14 @@ function assertKeys(object, keys, code) {
 
 const payloadFields = ['seq', 'prev', 'actor', 'type', 'value', 'request', 'receipt'];
 
+function receiptFor(head, seed, index) {
+  const scenario = Object.hasOwn(puzzles, head.label) ? puzzles[head.label] : null;
+  if (index === 0 && scenario) {
+    return { index, face: scenario.openingFace, block: null, offset: null };
+  }
+  return draw(seed, index, 6);
+}
+
 function decodePayload(session, event, seed) {
   const { head, events, state, cursor, hash } = session;
   assertKeys(event, [...payloadFields, 'hash'], 'invalid_event');
@@ -53,11 +62,13 @@ function decodePayload(session, event, seed) {
   let nextState;
   if (event.type === 'roll') {
     assertKeys(event.receipt, ['index', 'face', 'block', 'offset'], 'invalid_receipt');
-    requireGame(event.receipt.index === cursor && event.receipt.face === event.value &&
-      whole(event.receipt.block, 0, 63) && whole(event.receipt.offset, 0, 31),
-    'invalid_receipt', 'Roll receipt does not match this draw.');
-    if (seed) requireGame(digest(event.receipt) === digest(draw(seed, cursor, 6)),
-      'invalid_receipt', 'Roll receipt differs from the revealed stream.');
+    const authored = cursor === 0 && Object.hasOwn(puzzles, head.label);
+    const correctLocation = authored ? event.receipt.block === null && event.receipt.offset === null :
+      whole(event.receipt.block, 0, 63) && whole(event.receipt.offset, 0, 31);
+    requireGame(event.receipt.index === cursor && event.receipt.face === event.value && correctLocation,
+      'invalid_receipt', 'Roll receipt does not match this draw.');
+    if (seed || authored) requireGame(digest(event.receipt) === digest(receiptFor(head, seed, cursor)),
+      'invalid_receipt', 'Roll receipt differs from the recorded study or revealed stream.');
     nextState = roll(head.config, state, event.value);
   } else {
     requireGame(event.type === 'move' && event.receipt === null, 'invalid_event', 'Invalid move event.');
@@ -67,7 +78,7 @@ function decodePayload(session, event, seed) {
 }
 
 export function makeEvent(session, seed, actor, type, pawn, request) {
-  const receipt = type === 'roll' ? draw(seed, session.cursor, 6) : null;
+  const receipt = type === 'roll' ? receiptFor(session.head, seed, session.cursor) : null;
   const payload = { seq: session.events.length + 1, prev: session.hash, actor, type,
     value: receipt ? receipt.face : pawn, request, receipt };
   const event = { ...payload, hash: digest(payload) };
