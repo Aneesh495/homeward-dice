@@ -9,7 +9,7 @@ Install Node.js 24. From a checkout, run `node src/cli.mjs serve` and open the p
 From the [GitHub Release](https://github.com/Aneesh495/homeward-dice/releases), download the package and run:
 
 ```sh
-npm install --offline --omit=dev --prefix ./homeward ./homeward-dice-0.1.0-preview.3.tgz
+npm install --offline --omit=dev --prefix ./homeward ./homeward-dice-0.1.0-preview.4.tgz
 ./homeward/node_modules/.bin/homeward-dice serve
 ```
 

@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { existsSync, mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { chromium } from 'playwright-core';
+import { chromium, firefox, webkit } from 'playwright-core';
 import { config } from '../src/rules.mjs';
 import { puzzles } from '../src/puzzles.mjs';
 import { terminal } from '../src/engine.mjs';
@@ -14,16 +14,26 @@ const locations = [
   '/usr/bin/google-chrome', '/usr/bin/google-chrome-stable', '/usr/bin/chromium'
 ].filter(Boolean);
 
-export async function browserGate(screenshot) {
-  const executablePath = locations.find(existsSync);
-  assert(executablePath, 'Set HOMEWARD_CHROME to a Chrome or Chromium executable.');
+const engines = { chromium, firefox, webkit };
+
+export async function launchBrowser(name = 'chromium') {
+  assert(Object.hasOwn(engines, name), 'Unsupported browser engine ' + name);
+  if (name === 'chromium') {
+    const executablePath = locations.find(existsSync);
+    assert(executablePath, 'Set HOMEWARD_CHROME to a Chrome or Chromium executable.');
+    return chromium.launch({ executablePath, headless: true, args: ['--disable-dev-shm-usage'] });
+  }
+  return engines[name].launch({ headless: true });
+}
+
+export async function browserGate(screenshot, name = 'chromium') {
   const dir = mkdtempSync(join(tmpdir(), 'homeward-browser-'));
   const app = await serverAt(dir, 5);
   let browser;
   const errors = [];
   const external = [];
   try {
-    browser = await chromium.launch({ executablePath, headless: true, args: ['--disable-dev-shm-usage'] });
+    browser = await launchBrowser(name);
     async function client(options) {
       const context = await browser.newContext(options);
       await context.route('**/*', async route => {
@@ -77,12 +87,32 @@ export async function browserGate(screenshot) {
     await page.getByRole('button', { name: 'Analyze position' }).click();
     await page.getByText(/5\/9 for Coral/).waitFor();
 
+    await page.getByRole('button', { name: 'New table', exact: true }).click();
+    await page.getByRole('button', { name: 'Open position' }).nth(2).click();
+    await page.getByRole('heading', { name: 'Bring both home' }).waitFor();
+    await page.locator('#roll').click();
+    await page.getByRole('button', { name: 'Pawn 1 · finish · roll again' }).click();
+    await page.getByText('Event 2 / 2').waitFor();
+    await page.getByText('Coral · 1/2 home').waitFor();
+    await page.getByRole('heading', { name: 'Coral to play' }).waitFor();
+
+    await page.getByRole('button', { name: 'New table', exact: true }).click();
+    await page.locator('#profile').selectOption('custom');
+    await page.getByLabel('Allow stacks').uncheck();
+    await page.getByLabel('Blockades', { exact: true }).check();
+    await page.getByRole('button', { name: 'Start table' }).click();
+    await page.getByText('Blockades require stacking.').waitFor();
+    await page.getByLabel('Allow stacks').check();
+    await page.getByRole('button', { name: 'Start table' }).click();
+    await page.getByText('Custom rules', { exact: true }).last().waitFor();
+
     const cfg = config({ version: 1, profile: 'sprint', seats: 2, pieces: 1, track: 8, homeLength: 2 });
     const online = await http(app.url, '/api/rooms', { status: 201,
       body: { config: cfg, mode: 'private', agents: ['human', 'human'] } });
     const seatInvites = online.invites.filter(access => access.seats.length);
     const spectator = online.invites.find(access => !access.seats.length);
-    const second = await client({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
+    const narrowViewport = { viewport: { width: 390, height: 844 } };
+    const second = await client(name === 'firefox' ? narrowViewport : { ...narrowViewport, isMobile: true, hasTouch: true });
     const watch = await client();
     const invite = role => app.url + '/#room=' + online.id + '.' + role.token;
     await Promise.all([page.goto(invite(seatInvites[0])), second.goto(invite(seatInvites[1])), watch.goto(invite(spectator))]);
@@ -115,12 +145,15 @@ export async function browserGate(screenshot) {
     assert.equal((await download).suggestedFilename(), 'homeward-' + online.id + '.json');
     assert.deepEqual(errors, []);
     assert.deepEqual(external, []);
-    return { engine: browser.version(), browserErrors: errors, externalRequests: external,
-      keyboard: true, mobileWidth: 390, privateClients: 3, analysisOn: true, analysisOff: true,
+    return { name, engine: browser.version(), browserErrors: errors, externalRequests: external,
+      keyboard: true, thirdPuzzle: true, validatedCustomForm: true, mobileWidth: 390, privateClients: 3, analysisOn: true, analysisOff: true,
       comparison: { roll: 4, chosenPawn: 2, checkedPosition: 56, replay: challenge }, exact: '5/9',
       online: onlineReplay };
   } finally {
-    await browser?.close();
+    if (browser) {
+      await Promise.allSettled(browser.contexts().map(context => context.close()));
+      await browser.close();
+    }
     await app.stop();
     rmSync(dir, { recursive: true, force: true });
   }

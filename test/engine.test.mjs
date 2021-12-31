@@ -83,6 +83,7 @@ test('independent replay and semantic rechain controls reject modified completed
 test('full HTTP room matrix covers local and private play, bots and rejoin after a torn write', { timeout: 120_000 }, async () => {
   const result = await roomGate();
   assert.equal(result.modes.length, 12);
+  assert.equal(result.botModes.length, 6);
   assert.equal(result.fixtures.length, 3);
 });
 

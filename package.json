@@ -1,6 +1,6 @@
 {
   "name": "homeward-dice",
-  "version": "0.1.0-preview.3",
+  "version": "0.1.0-preview.4",
   "private": true,
   "type": "module",
   "description": "A playable Ludo rules and probability lab",
