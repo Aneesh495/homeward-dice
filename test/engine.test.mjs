@@ -9,6 +9,10 @@ import { sampleStudy } from '../src/bots.mjs';
 import { auditNegatives, independentResult, roomGate } from '../tools/room-gates.mjs';
 import { exactGate } from '../tools/engine-gates.mjs';
 import { fixture } from '../tools/seeded.mjs';
+import { RoomStore } from '../src/rooms.mjs';
+import { mkdtempSync, rmSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 
 function setup(profile, inputs = {}) {
   return config({ version: 1, seats: 2, profile, ...inputs });
@@ -79,4 +83,17 @@ test('full HTTP room matrix covers local and private play, bots and rejoin after
   const result = await roomGate();
   assert.equal(result.modes.length, 12);
   assert.equal(result.fixtures.length, 3);
+});
+
+test('a second writer cannot open active room storage', () => {
+  const path = mkdtempSync(join(tmpdir(), 'homeward-writer-test-'));
+  const store = new RoomStore(path);
+  try {
+    assert.throws(() => new RoomStore(path), { code: 'writer_lock' });
+    store.close();
+    new RoomStore(path).close();
+  } finally {
+    store.close();
+    rmSync(path, { recursive: true, force: true });
+  }
 });
