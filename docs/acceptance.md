@@ -15,6 +15,8 @@ The authoritative gate values live in the published evidence, including exact so
 
 ## Tournament methodology and losses
 
+The brief cites UCT as planning background. The preview uses fixed-budget policy rollouts and has no UCT search tree. [Kocsis and Szepesvári, ECML 2006](https://doi.org/10.1007/11871842_29)
+
 The candidate uses immediate position, capture, safety and exposure heuristics. Greedy picks immediate progress with finish and capture bonuses. The fixed-budget rollout baseline uses three common-seeded trials per candidate action with a 24-transition horizon and greedy continuations. The campaign records actual wins and losses, not merely the horizon scores used inside the rollout bot. Dice generated inside bots and tournaments use a seeded simulation generator independent of live receipts.
 
 | Profile | Equity vs greedy | Losses | Equity vs rollout | Losses |
