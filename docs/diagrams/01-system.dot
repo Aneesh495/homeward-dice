@@ -1,0 +1,17 @@
+digraph {
+  rankdir=LR;
+  graph [label="Runtime components", labelloc=t, fontname="Helvetica", bgcolor="#fff8ef", pad=0.26];
+  node [shape=box, style="rounded,filled", fillcolor="#f2d9ce", color="#664652", fontname="Helvetica", margin="0.18,0.12"];
+  edge [color="#775967", fontname="Helvetica", fontsize=10];
+  n0 [label="HTTP and invite roles"];
+  n1 [label="Durable room authority"];
+  n2 [label="Shared reducer"];
+  n3 [label="Web board and timeline"];
+  n4 [label="Study worker"];
+  n5 [label="Replay verifier"];
+  n0 -> n1 [label="commands"];
+  n1 -> n2 [label="legal transition"];
+  n1 -> n3 [label="events"];
+  n3 -> n4 [label="public state"];
+  n1 -> n5 [label="completed export"];
+}

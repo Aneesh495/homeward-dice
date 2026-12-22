@@ -1,0 +1,19 @@
+digraph {
+  rankdir=LR;
+  graph [label="Receipt verification", labelloc=t, fontname="Helvetica", bgcolor="#fff8ef", pad=0.26];
+  node [shape=box, style="rounded,filled", fillcolor="#f2d9ce", color="#664652", fontname="Helvetica", margin="0.18,0.12"];
+  edge [color="#775967", fontname="Helvetica", fontsize=10];
+  n0 [label="Private seed"];
+  n1 [label="Public commitment"];
+  n2 [label="Indexed draw"];
+  n3 [label="Recorded receipt"];
+  n4 [label="Terminal reveal"];
+  n5 [label="Rebuild stream"];
+  n0 -> n1 [label="bind to setup"];
+  n0 -> n2 [label="HMAC block"];
+  n2 -> n3 [label="face and offset"];
+  n0 -> n4 [label="match ended"];
+  n4 -> n5 [label="seed"];
+  n3 -> n5 [label="observations"];
+  n1 -> n5 [label="bind seed"];
+}

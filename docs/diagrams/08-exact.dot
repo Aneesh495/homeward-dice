@@ -1,0 +1,18 @@
+digraph {
+  rankdir=LR;
+  graph [label="Private lane DP", labelloc=t, fontname="Helvetica", bgcolor="#fff8ef", pad=0.26];
+  node [shape=box, style="rounded,filled", fillcolor="#f2d9ce", color="#664652", fontname="Helvetica", margin="0.18,0.12"];
+  edge [color="#775967", fontname="Helvetica", fontsize=10];
+  n0 [label="Two-seat lane state"];
+  n1 [label="Six chance branches"];
+  n2 [label="Advance routes"];
+  n3 [label="Miss cycles"];
+  n4 [label="Fractional solve"];
+  n5 [label="Seat utility vector"];
+  n0 -> n1 [label="enumerate"];
+  n1 -> n2 [label="lower distance"];
+  n1 -> n3 [label="same distance"];
+  n2 -> n4 [label="cached equity"];
+  n3 -> n4 [label="eliminate two equations"];
+  n4 -> n5 [label="exact"];
+}

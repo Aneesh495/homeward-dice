@@ -1,0 +1,18 @@
+digraph {
+  rankdir=LR;
+  graph [label="Scrubbing a recorded route", labelloc=t, fontname="Helvetica", bgcolor="#fff8ef", pad=0.26];
+  node [shape=box, style="rounded,filled", fillcolor="#f2d9ce", color="#664652", fontname="Helvetica", margin="0.18,0.12"];
+  edge [color="#775967", fontname="Helvetica", fontsize=10];
+  n0 [label="Event suffix"];
+  n1 [label="Reducer frames"];
+  n2 [label="Replay cursor"];
+  n3 [label="Pawn route"];
+  n4 [label="Board overlay"];
+  n5 [label="Return to live"];
+  n0 -> n1 [label="rebuild"];
+  n1 -> n2 [label="index"];
+  n2 -> n3 [label="move event"];
+  n3 -> n4 [label="map to nodes"];
+  n2 -> n5 [label="latest event"];
+  n5 -> n4 [label="live board"];
+}
