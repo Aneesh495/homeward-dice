@@ -1,11 +1,11 @@
-# Homeward Dice 0.1.0 Preview 1
+# Homeward Dice 0.1.0 Preview 2
 
 Play the source-derived Travel profile, four house variants, or a validated custom table. Supports local pass-and-play, private rooms, spectator invites, and optional bots. Use the timeline to trace captures and the study panel to compare moves, inspect exact two-seat lane odds, or estimate policy-dependent multiplayer equity.
 
 Install the attached package and start the game:
 
 ```sh
-npm install --offline --omit=dev --prefix ./homeward ./homeward-dice-0.1.0-preview.1.tgz
+npm install --offline --omit=dev --prefix ./homeward ./homeward-dice-0.1.0-preview.2.tgz
 ./homeward/node_modules/.bin/homeward-dice serve
 ```
 

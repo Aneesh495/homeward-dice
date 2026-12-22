@@ -34,7 +34,7 @@ function semanticRooms(room) {
     spectatorsReadOnly: true, wrongSeatRejected: true, wrongVersionRejected: true, activeSeedHidden: true, studyOffRejected: true });
   assert.equal(room.modes.length, 12);
   const strata = new Set();
-  for (const match of room.modes) {
+  for (const match of [...room.modes, ...room.earlyFinishes]) {
     const { replay: packet } = match;
     const st = independentResult(packet);
     assert.deepEqual(replay(packet).state, st);
@@ -42,7 +42,15 @@ function semanticRooms(room) {
       [packet.head.config.seats, packet.head.config.study, packet.head.config.profile]);
     assert.deepEqual([match.events, match.rolls, match.winner], [packet.events.length, st.rolls, st.winner]);
     assert.equal(match.agents.length, match.seats);
-    strata.add([match.mode, match.seats, match.study].join(':'));
+    const observedSeats = [...new Set(packet.events.map(event => event.actor)
+      .filter(seat => match.agents[seat] === 'human'))].sort();
+    assert.deepEqual(match.humanSeatsExercised, observedSeats);
+    if (room.earlyFinishes.includes(match)) {
+      assert(observedSeats.length < match.agents.filter(agent => agent === 'human').length);
+    } else {
+      assert.equal(observedSeats.length, match.agents.filter(agent => agent === 'human').length);
+      strata.add([match.mode, match.seats, match.study].join(':'));
+    }
   }
   for (const mode of ['local', 'private']) {
     for (const seats of [2, 3, 4]) {

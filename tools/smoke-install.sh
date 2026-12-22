@@ -22,10 +22,11 @@ for seats in 2 3 4; do
     node -e 'const e=require("./replay.json"); if(e.mode !== "revealed" || e.result.winner === null) process.exit(1)'
 done
 printf '{}\n' > bad.json
-if "$entry" replay bad.json; then
+if "$entry" replay bad.json 2> bad-replay.log; then
     printf 'Malformed replay was accepted.\n' >&2
     exit 1
 fi
+node -e 'if (!require("fs").readFileSync("bad-replay.log", "utf8").startsWith("invalid_bundle:")) process.exit(1)'
 "$entry" serve --port 0 --data "$scratch/rooms" > server.log 2>&1 &
 server_pid=$!
 for ((i=0; i<50; i++)); do

@@ -113,14 +113,14 @@ async function play(origin, cfg, mode, agents) {
     }
     view = await http(origin, urlFor(id, '?after=' + view.count), { token: active.token });
   }
-  assert.equal(acted.size, agents.filter(agent => agent === 'human').length);
   const bundle = await http(origin, urlFor(id, '/export'), { token: active.token });
   independentResult(bundle);
   assert.deepEqual(replay(bundle).state, bundle.result);
   const moves = bundle.events.filter(event => event.type === 'move');
   assert(moves.length > 0 && bundle.seed);
   return { mode, seats: cfg.seats, agents, profile: cfg.profile, study: cfg.study,
-    events: bundle.events.length, rolls: bundle.result.rolls, winner: bundle.result.winner, replay: bundle };
+    humanSeatsExercised: [...acted].sort(), events: bundle.events.length, rolls: bundle.result.rolls,
+    winner: bundle.result.winner, replay: bundle };
 }
 
 export function rechain(bundle) {
@@ -193,6 +193,7 @@ export async function roomGate() {
     assert.equal((await runCommand(app.url, first.id, actor.token, cmd)).duplicate, true);
 
     const modes = [];
+    const earlyFinishes = [];
     for (const mode of ['local', 'private']) {
       for (const seats of [2, 3, 4]) {
         for (const bots of [false, true]) {
@@ -201,7 +202,16 @@ export async function roomGate() {
           const cfg = config({ version: 1, profile, seats, study, pieces: 2, track: 8, homeLength: 2 });
           const agents = Array.from({ length: seats }, (_, index) => bots && index > 0 ?
             ['human', 'strategic', 'greedy', 'rollout'][index] : 'human');
-          modes.push(await play(app.url, cfg, mode, agents));
+          const humans = agents.filter(agent => agent === 'human').length;
+          let match;
+          for (let attempt = 0; attempt < 3; attempt++) {
+            match = await play(app.url, cfg, mode, agents);
+            if (match.humanSeatsExercised.length === humans) break;
+            earlyFinishes.push(match);
+            assert(earlyFinishes.length <= 8, 'Room matrix retry budget was exhausted.');
+          }
+          assert.equal(match.humanSeatsExercised.length, humans, 'A complete match must exercise every human seat.');
+          modes.push(match);
         }
       }
     }
@@ -227,7 +237,7 @@ export async function roomGate() {
     assert.equal(observed.pawns[0][2], 56);
     return { reconnect: { tornTail: true, committed: 1, idempotent: true, spectatorsReadOnly: true,
       wrongSeatRejected: true, wrongVersionRejected: true, activeSeedHidden: true, studyOffRejected: true },
-    modes, fixtures, comparison, challenge, observed, negatives: auditNegatives(fixtures[0]) };
+    modes, earlyFinishes, fixtures, comparison, challenge, observed, negatives: auditNegatives(fixtures[0]) };
   } finally {
     await app.stop();
     rmSync(dir, { recursive: true, force: true });
