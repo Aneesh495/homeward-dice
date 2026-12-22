@@ -123,7 +123,7 @@ export class RoomStore {
       Array.isArray(agents) && agents.length === cfg.seats && agents.every(policy => policies.includes(policy)),
     'invalid_room', 'Room setup does not match the profile, mode or seats.');
     const id = secret(12);
-    const seed = scenario ? scenario.seed : secret();
+    const seed = secret();
     const roles = viewRoles(mode, agents);
     const invites = roles.map(role => ({ ...role, token: token() }));
     const access = invites.map(({ seats, token: credential }) => ({ seats, hash: digest(credential) }));
