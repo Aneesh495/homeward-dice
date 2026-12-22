@@ -7,6 +7,10 @@ on:
         description: Existing preview tag pointing to this workflow dispatch commit
         required: true
         type: string
+      probe_origin:
+        description: Optional disposable HTTPS test origin for a source-matched remote match
+        required: false
+        type: string
 
 permissions:
   contents: write
@@ -35,7 +39,20 @@ jobs:
           test "$(git rev-parse "refs/tags/$RELEASE_TAG^{commit}")" = "$GITHUB_SHA"
           npm run bootstrap
           npm test
+      - name: Complete a cross-machine HTTPS room
+        if: inputs.probe_origin != ''
+        env:
+          HOMEWARD_PROBE_ORIGIN: ${{ inputs.probe_origin }}
+          HOMEWARD_PROBE_KEY: ${{ secrets.HOMEWARD_NETWORK_PROBE }}
+        run: |
+          set -euo pipefail
+          mkdir -p .evidence
+          node tools/network-browser.mjs .evidence/network.json
+      - name: Install Firefox and WebKit
+        run: node node_modules/playwright-core/cli.js install --with-deps firefox webkit
       - name: Capture and verify campaign
+        env:
+          HOMEWARD_BROWSERS: chromium,firefox,webkit
         run: |
           set -euo pipefail
           command -v google-chrome
@@ -49,7 +66,9 @@ jobs:
           set -o pipefail
           bash tools/smoke-install.sh "$RUNNER_TEMP"/homeward-release/homeward-dice-*.tgz |
             tee "$RUNNER_TEMP/homeward-release/install-check.txt"
-          tar -C .evidence -czf "$RUNNER_TEMP/homeward-release/evidence-linux.tar.gz"             index.json rules.json exact.json arena.json rooms.json browser.json verification.json board.png
+          evidence=(index.json rules.json exact.json arena.json rooms.json browser.json verification.json board.png)
+          if [[ -s .evidence/network.json ]]; then evidence+=(network.json); fi
+          tar -C .evidence -czf "$RUNNER_TEMP/homeward-release/evidence-linux.tar.gz" "${evidence[@]}"
           cp docs/release-notes.md "$RUNNER_TEMP/homeward-release/release-notes.md"
           cd "$RUNNER_TEMP/homeward-release"
           sha256sum homeward-dice-*.tgz evidence-linux.tar.gz install-check.txt release-notes.md > SHA256SUMS
@@ -71,5 +90,5 @@ jobs:
             node -e 'if (!require(process.argv[1]).isDraft) process.exit(1)' "$RUNNER_TEMP/homeward-draft.json"
             gh release upload "$RELEASE_TAG" "$stage"/* --clobber
           else
-            gh release create "$RELEASE_TAG" "$stage"/* --verify-tag --draft --prerelease               --title 'Homeward Dice 0.1.0 Preview 3' --notes-file "$stage/release-notes.md"
+            gh release create "$RELEASE_TAG" "$stage"/* --verify-tag --draft --prerelease --title 'Homeward Dice 0.1.0 Preview 4' --notes-file "$stage/release-notes.md"
           fi

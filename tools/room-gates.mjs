@@ -218,6 +218,18 @@ export async function roomGate() {
         }
       }
     }
+    // Keep all-bot rooms in separate temporary storage to preserve the human-seat retry budget.
+    const botModes = [];
+    const botApp = await serverAt(join(dir, 'bot-tables'));
+    try {
+      for (const mode of ['local', 'private']) {
+        for (const seats of [2, 3, 4]) {
+          const cfg = config({ version: 1, profile: 'sprint', seats, study: true, pieces: 2, track: 8, homeLength: 2 });
+          const agents = ['strategic', 'greedy', 'rollout', 'strategic'].slice(0, seats);
+          botModes.push(await play(botApp.url, cfg, mode, agents));
+        }
+      }
+    } finally { await botApp.stop(); }
     const fixtures = [];
     for (const [i, seats] of [2, 3, 4].entries()) {
       // Seeded deterministic full-length fixtures are generated independently of live room secrets.
@@ -242,7 +254,7 @@ export async function roomGate() {
     assert.equal(observed.pawns[0][2], 56);
     return { reconnect: { tornTail: true, committed: 1, idempotent: true, spectatorsReadOnly: true,
       wrongSeatRejected: true, wrongVersionRejected: true, activeSeedHidden: true, studyOffRejected: true },
-    modes, earlyFinishes, fixtures, comparison, challenge, observed, negatives: auditNegatives(fixtures[0]) };
+    modes, earlyFinishes, botModes, fixtures, comparison, challenge, observed, negatives: auditNegatives(fixtures[0]) };
   } finally {
     await app.stop();
     rmSync(dir, { recursive: true, force: true });
