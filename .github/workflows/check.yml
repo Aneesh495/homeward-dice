@@ -1,0 +1,27 @@
+name: Engine and installed package checks
+on:
+  push:
+    branches: [main]
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@53b83947a5a98c8d113130e565377fae1a50d02f
+        with:
+          node-version-file: .node-version
+      - run: npm test
+      - name: Install the package without registry access and replay a fixture
+        run: |
+          mkdir -p "$RUNNER_TEMP/pack"
+          npm pack --ignore-scripts --pack-destination "$RUNNER_TEMP/pack"
+          npm install --offline --omit=dev --ignore-scripts --prefix "$RUNNER_TEMP/install" "$RUNNER_TEMP/pack/"*.tgz
+          cd "$RUNNER_TEMP"
+          install/node_modules/.bin/homeward-dice demo >/dev/null
+          install/node_modules/.bin/homeward-dice replay install/node_modules/homeward-dice/fixtures/2-seat.json
