@@ -53,7 +53,8 @@ export function config(input) {
     'invalid_config', 'Use configuration v1 with 2–4 seats and 1–4 pawns.');
   requireGame(whole(track, 8, 52) && track % 4 === 0 && whole(homeLength, 2, 6),
     'invalid_config', 'Use a track divisible by four (8–52) and 2–6 private spaces.');
-  requireGame(typeof study === 'boolean' && (profile === 'custom' || Object.hasOwn(profiles, profile)),
+  requireGame(typeof study === 'boolean' && typeof profile === 'string' &&
+    (profile === 'custom' || Object.hasOwn(profiles, profile)),
     'invalid_config', 'Select a supported profile and a boolean study setting.');
   const rules = profile === 'custom' ? input.rules : profiles[profile].rules;
   checkKeys(rules, Object.keys(travel), 'rule');

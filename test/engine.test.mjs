@@ -130,3 +130,12 @@ test('puzzle fixes the opening receipt and keeps later rolls on a private room s
     rmSync(path, { recursive: true, force: true });
   }
 });
+
+test('configuration uses a literal profile name, not a coercible object', () => {
+  for (const profile of [['travel'], {toString: () => 'travel'}, 0, null]) {
+    assert.throws(() => setup(profile), {code: 'invalid_config'});
+  }
+  const pinned = setup('travel');
+  assert.equal(typeof pinned.profile, 'string');
+  assert.deepEqual(config(JSON.parse(JSON.stringify(pinned))), pinned);
+});
