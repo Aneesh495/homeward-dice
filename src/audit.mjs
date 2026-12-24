@@ -139,5 +139,6 @@ export function replay(bundle, { allowPrefix = false, scenario = null, recoverin
 
 export function exportSession(session, seed) {
   const done = terminal(session.state);
-  return { head: session.head, events: session.events, seed: done ? seed : null, result: done ? session.state : null };
+  // Export a detached evidence snapshot, not aliases into the live room journal.
+  return structuredClone({ head: session.head, events: session.events, seed: done ? seed : null, result: done ? session.state : null });
 }
