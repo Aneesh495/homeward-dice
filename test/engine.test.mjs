@@ -139,3 +139,18 @@ test('configuration uses a literal profile name, not a coercible object', () => 
   assert.equal(typeof pinned.profile, 'string');
   assert.deepEqual(config(JSON.parse(JSON.stringify(pinned))), pinned);
 });
+
+test('exported evidence remains an independent prefix after the room advances', async () => {
+  const {header,startSession,makeEvent,append,exportSession} = await import('../src/audit.mjs');
+  const cfg=setup('travel'), seed='1'.repeat(64);
+  const session=startSession(header('a'.repeat(24),cfg,seed));
+  const prefix=exportSession(session,seed);
+  append(session,makeEvent(session,seed,session.state.turn,'roll',null,'a'.repeat(32)));
+  assert.equal(prefix.events.length,0);
+  const fresh=exportSession(session,seed);
+  fresh.head.config.rules.six=false;
+  fresh.events[0].receipt.face=99;
+  assert.equal(session.head.config.rules.six,true);
+  assert.notEqual(session.events[0].receipt.face,99);
+  assert.equal(replay(prefix,{allowPrefix:true}).events.length,0);
+});
