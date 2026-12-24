@@ -154,3 +154,15 @@ test('exported evidence remains an independent prefix after the room advances', 
   assert.notEqual(session.events[0].receipt.face,99);
   assert.equal(replay(prefix,{allowPrefix:true}).events.length,0);
 });
+
+test('exact state budget counts active recursive solves as well as completed memo entries', () => {
+  const cfg = setup('refuge', { pieces: 1, track: 8, homeLength: 4 });
+  const state = { ...initial(cfg), pawns: [[7], [9]] };
+  assert.throws(() => exactStudy(cfg, state, 1), { code: 'exact_budget' });
+  assert.throws(() => exactStudy(cfg, state, 2), { code: 'exact_budget' });
+  const result = exactStudy(cfg, state, 3);
+  assert.equal(result.visited, 3);
+  assert.deepEqual(result.equity, exactStudy(cfg, state).equity);
+  for (const bad of [0, 1.5, Infinity, 4097])
+    assert.throws(() => exactStudy(cfg, state, bad), { code: 'exact_budget' });
+});

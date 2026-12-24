@@ -1,6 +1,6 @@
 import { board } from './board.mjs';
 import { applyMove, legalMoves, positionKey } from './engine.mjs';
-import { requireGame } from './rules.mjs';
+import { requireGame, whole } from './rules.mjs';
 
 function gcd(a, b) {
   while (b) [a, b] = [b, a % b];
@@ -33,6 +33,7 @@ const ONE = new Fraction(1n);
 
 /** Exact eventual two-seat equity in monotone private lanes, with rational miss-cycle elimination. */
 export function exactStudy(cfg, input, budget = 4096) {
+  requireGame(whole(budget, 1, 4096), 'exact_budget', 'Exact state budget must be an integer 1–4096.', 422);
   const graph = board(cfg);
   const underBudget = cfg.seats === 2 && cfg.rules.home !== 'bounce' &&
     input.pawns.flat().every(token => token >= cfg.track - 1) &&
@@ -40,6 +41,7 @@ export function exactStudy(cfg, input, budget = 4096) {
   requireGame(underBudget, 'outside_exact_slice', 'Exact study needs two private-lane seats, exact or clamp entry, and at most 14 remaining steps.');
   const memo = new Map();
   let missLoops = 0;
+  let started = 0;
   const keyFor = state => positionKey({ ...state, turn: 0, die: 0 });
 
   function post(state) {
@@ -58,7 +60,8 @@ export function exactStudy(cfg, input, budget = 4096) {
   function solve(state) {
     const key = keyFor(state);
     if (memo.has(key)) return memo.get(key);
-    requireGame(memo.size < budget, 'exact_budget', 'Exact state budget exhausted.', 422);
+    requireGame(started < budget, 'exact_budget', 'Exact state budget exhausted.', 422);
+    started++;
     const sums = [ZERO, ZERO];
     const pass = [0n, 0n];
     const stay = [0n, 0n];
