@@ -40,6 +40,7 @@ function blockedByStack(cell, turn) {
 
 /** Move descriptions are recomputed by the reducer and never trusted from a client. */
 export function legalMoves(cfg, state, die = state.die) {
+  requireGame(whole(die, 0, 6), 'invalid_face', 'Die face must be 0 (unrolled) or 1–6.');
   if (!die || terminal(state)) return [];
   const graph = board(cfg);
   const goal = graph.goal;
