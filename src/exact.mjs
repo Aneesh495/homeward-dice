@@ -88,7 +88,7 @@ export function exactStudy(cfg, input, budget = 4096) {
   }
 
   const state = { ...input, rolls: 0, draw: false };
-  const actions = legalMoves(cfg, state);
+  const actions = input.draw ? [] : legalMoves(cfg, state);
   const scored = choices(state, actions);
   const equity = input.draw ? new Fraction(1n, 2n) :
     scored.length ? best(state, scored) : post(state);
