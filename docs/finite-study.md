@@ -194,3 +194,23 @@ installed source, agreement between both exact proof formats, rejection
 of a tampered complement bit, and rejection of unrelated commands.
 The archive is an independent mathematical study distribution, not
 evidence of a new public release or of arbitrary full-game solution.
+
+### Measured detached proof envelope
+
+For the same two-pawn [0,0] microgame fixture used above, six future
+rolls, 20,000 expansion budget and 20,000 certificate-node limit, the
+scalar solver emitted the following actual independently replayed DAGs:
+
+| Profile | Expanded states | Proof nodes | Representative edges | Original move orbit members | Compact JSON bytes |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Refuge | 14,580 | 16,254 | 32,127 | 19,787 | 5,568,986 |
+| Relay | 16,412 | 18,541 | 35,061 | 20,239 | 6,270,687 |
+| Sprint | 14,413 | 15,857 | 34,248 | 24,312 | 5,668,175 |
+
+These proof sizes include cutoff and terminal leaves, not just expanded
+states. All three fit the existing 32 MB verifier input limit. Repeating
+each study with its measured node count as the exact node budget succeeds;
+one fewer node returns unresolved with no scalar value or partial proof.
+Native tests exercise these distinct limits and detached recurrence replay
+on all three fixtures. This is a bounded measured envelope, not a claim
+about arbitrary seeds, full games, or larger horizons.
