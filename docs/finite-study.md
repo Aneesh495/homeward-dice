@@ -142,3 +142,29 @@ These are deterministic expansion counts on this fixture, not universal
 capacity or latency promises. The regression checks scalar agreement where
 both solvers finish and explicit unresolved status otherwise; a future
 optimization may improve the labelled solver's budget.
+
+### Detached scalar quotient proof
+
+`finiteEquityQuotient(config, state, {horizon, certificate: true})`
+optionally returns a DAG of canonical turn-relative states. Each node stores
+an integer equity numerator over twice its padded die-history count. A
+chance edge records face, canonical successor and seat-complement bit; a
+move edge records one representative (the lowest pawn index for each
+starting-position orbit), successor and complement. Every original root
+label remains in the scalar report.
+
+`verifyFiniteQuotientCertificate(proof)` independently reconstructs canonical
+rows from position multiplicities, replays every legal member of every
+move orbit, checks the complement bit, strict dependency rank, leaf and
+all-six-face recurrences, tie choice and original-seat root numerator.
+It does not call the quotient solver or trust cached values. Node cap
+exhaustion returns unresolved and no partial proof. This certifies the
+finite scalar objective, **not** labelled win/draw distribution or
+unbounded game equity.
+
+The native tests cross-check 180 representative labelled roots across
+all five profiles: 10,307 proof nodes, 11,325 edges and 7,185 original move
+orbit members independently replayed. The negative controls reject wrong
+orientation, missing/duplicate nodes, incomplete orbits, wrong ties,
+non-canonical rows and tampered mass. This is finite synthetic board-game
+evidence, not an exhaustive general-game result.
