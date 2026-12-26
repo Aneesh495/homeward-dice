@@ -6,7 +6,6 @@ import { join } from 'node:path';
 import { release } from 'node:os';
 import { performance } from 'node:perf_hooks';
 import { arena } from './arena.mjs';
-import { browserGate } from './browser.mjs';
 import { engineGate, exactGate } from './engine-gates.mjs';
 import { auditNegatives, independentResult, roomGate } from './room-gates.mjs';
 import { digest, replay, sha256 } from '../src/audit.mjs';
@@ -224,6 +223,7 @@ if (mode === 'capture') {
     assert.equal(new Set(engines).size, engines.length);
     const checks = [];
     for (const name of engines) {
+      const { browserGate } = await import('./browser.mjs');
       checks.push(await browserGate(name === 'chromium' ? join(directory, 'board.png') : undefined, name));
       console.log('Browser check passed for ' + name + ' ' + checks.at(-1).engine);
     }

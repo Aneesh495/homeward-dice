@@ -3,7 +3,6 @@ import { readFileSync, writeFileSync } from 'node:fs';
 import { setTimeout as pause } from 'node:timers/promises';
 import { terminal } from '../src/engine.mjs';
 import { replay, secret } from '../src/audit.mjs';
-import { launchBrowser } from './browser.mjs';
 import { http, independentResult } from './room-gates.mjs';
 
 try {
@@ -27,6 +26,7 @@ async function exercise() {
   const opening = await http(origin, route, { token: info.watch });
   assert.equal(opening.seed, null);
   const remote = { platform: process.platform, arch: process.arch, node: process.version };
+  const { launchBrowser } = await import('./browser.mjs');
   const browser = await launchBrowser();
   const browserErrors = [];
   const actions = [];
