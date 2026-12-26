@@ -49,6 +49,7 @@ try {
       budget: { type: 'string' },
       certificate: { type: 'boolean' },
       quotient: { type: 'boolean' },
+      'quotient-certificate': { type: 'boolean' },
       'certificate-budget': { type: 'string' }
     }
   });

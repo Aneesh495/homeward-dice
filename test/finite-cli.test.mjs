@@ -58,3 +58,30 @@ test('offline CLI distinguishes unresolved budget from malformed input and incom
   } finally { rmSync(dir,{recursive:true,force:true}); }
   assert.match(run(['--help']).stdout,/homeward-dice finite file\.json/);
 });
+
+test('offline quotient certificate uses its own verification mode and survives report wrapping', () => {
+  const dir=mkdtempSync(join(tmpdir(),'quotient-proof-'));
+  try {
+    const result=parsed(run(['finite',fixture,'--horizon','2','--quotient-certificate']));
+    assert.equal(result.status,'exact');
+    assert.equal('distribution' in result,false);
+    const file=join(dir,'proof.json');
+    writeFileSync(file,JSON.stringify(result.certificate));
+    const proof=parsed(run(['verify-finite',file]));
+    assert.equal(proof.valid,true);
+    assert.equal(proof.denominator,'72');
+    writeFileSync(file,JSON.stringify(result));
+    assert.deepEqual(parsed(run(['verify-finite',file])),proof);
+    const bad=structuredClone(result.certificate);
+    bad.rootFlipped=!bad.rootFlipped;
+    writeFileSync(file,JSON.stringify(bad));
+    assert.equal(run(['verify-finite',file]).status,1);
+    const limit=run(['finite',fixture,'--horizon','2','--quotient-certificate','--certificate-budget','1']);
+    assert.equal(limit.status,2);
+    assert.equal(JSON.parse(limit.stdout).reason,'certificate-budget');
+    assert.equal('certificate' in JSON.parse(limit.stdout),false);
+    for(const flag of ['--certificate','--quotient']) {
+      assert.equal(run(['finite',fixture,'--quotient-certificate',flag]).status,1);
+    }
+  } finally { rmSync(dir,{recursive:true,force:true}); }
+});

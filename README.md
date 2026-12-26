@@ -41,6 +41,8 @@ For an offline exact bounded study of any supported two-seat profile, run:
 node src/cli.mjs finite fixtures/finite-study.json --horizon 2 --certificate > finite-proof.json
 node src/cli.mjs verify-finite finite-proof.json
 node src/cli.mjs finite fixtures/finite-study.json --horizon 2 --quotient
+node src/cli.mjs finite fixtures/finite-study.json --horizon 2 --quotient-certificate > quotient-proof.json
+node src/cli.mjs verify-finite quotient-proof.json
 ```
 
 The proof checker replays every legal branch independently. The separate
