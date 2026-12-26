@@ -6,6 +6,8 @@ import { replay, secret } from '../src/audit.mjs';
 import { launchBrowser } from './browser.mjs';
 import { http, independentResult } from './room-gates.mjs';
 
+try {
+
 const parsed = new URL(process.env.HOMEWARD_PROBE_ORIGIN);
 assert(/^[a-z0-9-]+\.trycloudflare\.com$/.test(parsed.host) && parsed.protocol === 'https:' &&
   parsed.href === parsed.origin + '/', 'Expected an HTTPS Quick Tunnel origin.');
@@ -112,5 +114,10 @@ try { await exercise(); }
 catch (error) {
   // Playwright's navigation diagnostics can include private invite fragments.
   console.error(String(error.message).replace(/#room=[a-f0-9]+\.[a-f0-9]+/g, '#room=[redacted]'));
+  process.exitCode = 1;
+}
+} catch (error) {
+  const reason = error && error.message ? error.message : String(error);
+  console.error('Homeward Dice network browser: ' + reason);
   process.exitCode = 1;
 }
