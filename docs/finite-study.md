@@ -47,5 +47,25 @@ production board or move reducer. It compares 2,160 chance transitions and
 360 complete small, nonmemoized game trees across five profiles; further
 tests check multi-pawn choices and tie behavior, cutoff versus match cap,
 and budget failure. Run `node --test test/finite-exact.test.mjs`.
-Separate strategy evidence, independent certificate verification and an
-offline command interface are subsequent milestones.
+## Detached finite witness
+
+Pass `certificate: true` to `finiteStudy` to include every reached state,
+every die or legal pawn branch, integer outcome vector and selected move
+as a versioned JSON certificate. Generated certificates have deterministic
+ordering and canonical root fields. `certificateBudget` bounds total
+witness nodes (1–20,000), distinct from the nonterminal expansion budget.
+If either bound is exhausted, the result contains no partial witness.
+
+`verifyFiniteCertificate(certificate)` in `src/finite-certificate.mjs` never
+calls the solver. It reconstructs each state identity, replays the real
+game reducer for every declared legal transition, checks strict decreasing
+dependency rank, exact leaf masses, conservation, uniform chance sums,
+optimal move and tie-breaking, and complete reachability from the root.
+It returns checked counts and root denominator. This is an independently
+checked mathematical certificate for the stated finite objective, not an
+authenticated replay or a claim of an infinite-horizon solution.
+
+The new tests intentionally change a leaf mass, omit a die branch, replace
+a child, duplicate or append an unreachable node, change a tied policy
+choice and reduce the budget. The verifier must reject each. A standalone
+offline command interface and package acceptance are subsequent milestones.
