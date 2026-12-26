@@ -113,3 +113,32 @@ in the surrounding report. No server initialization is needed for these
 commands. The offline installed-package smoke runs the fixture through
 both exact modes, independently checks the detached witness and compares
 scalar equity. See the README for example commands.
+
+## Finite versus eventual: a closed-form control
+
+For the one-step-each Refuge microgame, one die face wins, one preserves
+the turn, and four pass. Starting with cutoff equity \(p_0=1/2\), the
+recurrence is \(p_h=5/6-p_{h-1}/2\). Thus
+\(p_h=5/9-(-1)^h/(18\cdot2^h)\), tending to the independently specified
+eventual value 5/9. The horizon draw mass is \((5/6)^h\).
+This fixture shows why horizon equity need not be monotonic:
+one, two, three and four rolls give respectively 7/12, 13/24, 9/16 and
+53/96. Tests compare this closed form and draw mass for every horizon
+0–16 against both finite solvers. Do not generalize the formula or
+convergence rate to arbitrary positions.
+
+For the two-seat, two-piece, eight-track, two-home-space fixture with both
+rows at relative positions [0,0], the following actual source measurements
+used the same 20,000-state budget. The labelled solver returned unresolved
+at horizons five and six for all three profiles; the quotient remained exact.
+
+| Profile | h=4 labelled / quotient | h=5 quotient | h=6 quotient |
+| --- | ---: | ---: | ---: |
+| Refuge | 5,866 / 1,559 | 6,308 | 14,580 |
+| Relay | 6,105 / 1,653 | 6,887 | 16,412 |
+| Sprint | 5,299 / 1,477 | 6,965 | 14,413 |
+
+These are deterministic expansion counts on this fixture, not universal
+capacity or latency promises. The regression checks scalar agreement where
+both solvers finish and explicit unresolved status otherwise; a future
+optimization may improve the labelled solver's budget.
