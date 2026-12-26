@@ -169,3 +169,28 @@ orbit members independently replayed. The negative controls reject wrong
 orientation, missing/duplicate nodes, incomplete orbits, wrong ties,
 non-canonical rows and tampered mass. This is finite synthetic board-game
 evidence, not an exhaustive general-game result.
+
+## Reproducible offline study-only package
+
+Run `node tools/package-finite-study.mjs /existing/output/directory`.
+This creates a separate source-only npm package with the pure finite
+solvers, both detached verifiers, the board reducer, the deterministic
+fixture, documentation, the self-contained packager and a minimal
+`homeward-finite` entry point. No room, server or browser modules are
+included; the entry point supports only the two local mathematical
+commands. No external package dependencies are required.
+
+Install the generated archive with `npm install --offline --omit=dev
+--ignore-scripts --prefix ./study <archive.tgz>`, then invoke
+`./study/node_modules/.bin/homeward-finite finite <fixture.json>
+--horizon 2 --quotient-certificate` and replay the report with
+`homeward-finite verify-finite`. It also accepts the original labelled
+certificate mode.
+
+The standard suite verifies every manifest byte count and SHA-256,
+byte-identical repeat packaging in the pinned Node/npm toolchain,
+offline installation, a byte-identical rebuild from the relocated
+installed source, agreement between both exact proof formats, rejection
+of a tampered complement bit, and rejection of unrelated commands.
+The archive is an independent mathematical study distribution, not
+evidence of a new public release or of arbitrary full-game solution.
