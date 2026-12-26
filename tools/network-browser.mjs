@@ -3,8 +3,9 @@ import { readFileSync, writeFileSync } from 'node:fs';
 import { setTimeout as pause } from 'node:timers/promises';
 import { terminal } from '../src/engine.mjs';
 import { replay, secret } from '../src/audit.mjs';
-import { launchBrowser } from './browser.mjs';
 import { http, independentResult } from './room-gates.mjs';
+
+try {
 
 const parsed = new URL(process.env.HOMEWARD_PROBE_ORIGIN);
 assert(/^[a-z0-9-]+\.trycloudflare\.com$/.test(parsed.host) && parsed.protocol === 'https:' &&
@@ -25,6 +26,7 @@ async function exercise() {
   const opening = await http(origin, route, { token: info.watch });
   assert.equal(opening.seed, null);
   const remote = { platform: process.platform, arch: process.arch, node: process.version };
+  const { launchBrowser } = await import('./browser.mjs');
   const browser = await launchBrowser();
   const browserErrors = [];
   const actions = [];
@@ -112,5 +114,10 @@ try { await exercise(); }
 catch (error) {
   // Playwright's navigation diagnostics can include private invite fragments.
   console.error(String(error.message).replace(/#room=[a-f0-9]+\.[a-f0-9]+/g, '#room=[redacted]'));
+  process.exitCode = 1;
+}
+} catch (error) {
+  const reason = error && error.message ? error.message : String(error);
+  console.error('Homeward Dice network browser: ' + reason);
   process.exitCode = 1;
 }

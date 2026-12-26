@@ -6,13 +6,14 @@ import { join } from 'node:path';
 import { release } from 'node:os';
 import { performance } from 'node:perf_hooks';
 import { arena } from './arena.mjs';
-import { browserGate } from './browser.mjs';
 import { engineGate, exactGate } from './engine-gates.mjs';
 import { auditNegatives, independentResult, roomGate } from './room-gates.mjs';
 import { digest, replay, sha256 } from '../src/audit.mjs';
 import { puzzles } from '../src/puzzles.mjs';
 import { puzzleConfig } from '../src/puzzles.mjs';
 import { referenceMoves, referenceStep } from './oracle.mjs';
+
+try {
 
 const git = (...args) => execFileSync('git', args, { encoding: 'utf8' }).trim();
 const names = ['rules', 'exact', 'arena', 'rooms', 'browser'];
@@ -222,6 +223,7 @@ if (mode === 'capture') {
     assert.equal(new Set(engines).size, engines.length);
     const checks = [];
     for (const name of engines) {
+      const { browserGate } = await import('./browser.mjs');
       checks.push(await browserGate(name === 'chromium' ? join(directory, 'board.png') : undefined, name));
       console.log('Browser check passed for ' + name + ' ' + checks.at(-1).engine);
     }
@@ -261,4 +263,9 @@ if (mode === 'capture') {
   console.log(pack(result));
 } else {
   throw new Error('Use capture or verify.');
+}
+} catch (error) {
+  const reason = error && error.message ? error.message : String(error);
+  console.error('Homeward Dice evidence: ' + reason);
+  process.exitCode = 1;
 }

@@ -10,6 +10,8 @@ import { legalMoves, terminal } from '../src/engine.mjs';
 import { secret } from '../src/audit.mjs';
 import { http, serverAt } from './room-gates.mjs';
 
+try {
+
 const directory = process.argv[2];
 assert(directory, 'Provide a new working directory for a disposable probe.');
 const git = (...args) => execFileSync('git', args, { encoding: 'utf8' }).trim();
@@ -100,4 +102,9 @@ try {
   gateway.closeAllConnections();
   await closed;
   await app.stop();
+}
+} catch (error) {
+  const reason = error && error.message ? error.message : String(error);
+  console.error('Homeward Dice network host: ' + reason);
+  process.exitCode = 1;
 }
