@@ -69,3 +69,29 @@ The new tests intentionally change a leaf mass, omit a die branch, replace
 a child, duplicate or append an unreachable node, change a tied policy
 choice and reduce the budget. The verifier must reject each. A standalone
 offline command interface and package acceptance are subsequent milestones.
+
+
+## Equity-only quotient
+
+`finiteEquityQuotient` is a second exact finite evaluator for the scalar
+objective. It sorts pawn positions within each seat; identical starting
+positions form an action orbit. It also rotates the two-seat abstract ring
+by half its length (swapping seat-relative rows) so the acting seat is
+always canonical seat zero. The pinned rules, safe cells, captures, home
+entries and destination occupancy are invariant under this relabeling.
+Induction on the finite dependency rank proves that pawn relabeling
+preserves optimal scalar equity and seat reversal complements it.
+
+The quotient returns every original root action's equity, not a labelled
+outcome distribution. Equal-equity moves can produce different distributions
+under the label-based tie rule, so the full exact solver and its detached
+certificate remain separate authorities for the chosen outcome vector.
+
+Independent comparison against the full labelled solver covers 160 small
+pending/unrolled roots across five profiles, plus explicit seat and pawn
+symmetries, terminal/cap controls and state-budget exhaustion. In the
+specified two-piece Sprint position with all pawns at relative position
+zero and five future rolls, the labelled solver expanded 22,799 states and
+the quotient expanded 6,965 (69.5% fewer), pruning 1,050 duplicate action
+representatives while matching the exact scalar outcome. These are measured
+state counts for this fixture, not a blanket speed or arbitrary horizon claim.
