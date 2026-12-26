@@ -38,10 +38,17 @@ function demo() {
 try {
   const { values, positionals } = parseArgs({
     allowPositionals: true,
-    options: { port: { type: 'string' }, host: { type: 'string' }, data: { type: 'string' } }
+    options: {
+      port: { type: 'string' },
+      host: { type: 'string' },
+      data: { type: 'string' },
+      help: { type: 'boolean', short: 'h' }
+    }
   });
   const [command, file] = positionals;
-  if (command === 'serve') {
+  if (values.help || command === 'help') {
+    console.log('homeward-dice serve [--host 127.0.0.1] [--port 8787] [--data .rooms]\nhomeward-dice demo\nhomeward-dice replay file.json');
+  } else if (command === 'serve') {
     const port = Number(values.port ?? 8787);
     if (!Number.isInteger(port) || port < 0 || port > 65535) throw new Error('Invalid port.');
     const host = values.host ?? '127.0.0.1';
