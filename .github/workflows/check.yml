@@ -30,3 +30,6 @@ jobs:
           install/node_modules/.bin/homeward-dice verify-finite finite-proof.json > checked-proof.json
           install/node_modules/.bin/homeward-dice finite install/node_modules/homeward-dice/fixtures/finite-study.json --horizon 2 --quotient > quotient.json
           node --input-type=module -e 'import assert from "node:assert/strict"; import {readFileSync} from "node:fs"; const load=p=>JSON.parse(readFileSync(p,"utf8")); assert.equal(load("checked-proof.json").valid,true); assert.deepEqual(load("finite-proof.json").equity,load("quotient.json").equity)'
+          install/node_modules/.bin/homeward-dice finite install/node_modules/homeward-dice/fixtures/finite-study.json --horizon 2 --quotient-certificate > quotient-proof.json
+          install/node_modules/.bin/homeward-dice verify-finite quotient-proof.json > checked-quotient.json
+          node --input-type=module -e 'import assert from "node:assert/strict"; import {readFileSync} from "node:fs"; const load=p=>JSON.parse(readFileSync(p,"utf8")); const q=load("checked-quotient.json"); assert.equal(q.valid,true); assert.deepEqual(load("finite-proof.json").equity,load("quotient-proof.json").equity); const expected=load("quotient-proof.json").equity[0]; assert.equal(BigInt(q.numerator)*BigInt(expected.denominator),BigInt(q.denominator)*BigInt(expected.numerator))'
