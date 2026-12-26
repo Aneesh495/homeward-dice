@@ -25,3 +25,8 @@ jobs:
           cd "$RUNNER_TEMP"
           install/node_modules/.bin/homeward-dice demo >/dev/null
           install/node_modules/.bin/homeward-dice replay install/node_modules/homeward-dice/fixtures/2-seat.json
+
+          install/node_modules/.bin/homeward-dice finite install/node_modules/homeward-dice/fixtures/finite-study.json --horizon 2 --certificate > finite-proof.json
+          install/node_modules/.bin/homeward-dice verify-finite finite-proof.json > checked-proof.json
+          install/node_modules/.bin/homeward-dice finite install/node_modules/homeward-dice/fixtures/finite-study.json --horizon 2 --quotient > quotient.json
+          node --input-type=module -e 'import assert from "node:assert/strict"; import {readFileSync} from "node:fs"; const load=p=>JSON.parse(readFileSync(p,"utf8")); assert.equal(load("checked-proof.json").valid,true); assert.deepEqual(load("finite-proof.json").equity,load("quotient.json").equity)'

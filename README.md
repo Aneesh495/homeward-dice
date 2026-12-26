@@ -35,6 +35,20 @@ Open **Take, shelter, or finish?**, roll the authored four, then select **Study*
 
 The campaign requires a clean tracked checkout and Chrome or Chromium. Set `HOMEWARD_CHROME` for a custom browser path.
 
+For an offline exact bounded study of any supported two-seat profile, run:
+
+```sh
+node src/cli.mjs finite fixtures/finite-study.json --horizon 2 --certificate > finite-proof.json
+node src/cli.mjs verify-finite finite-proof.json
+node src/cli.mjs finite fixtures/finite-study.json --horizon 2 --quotient
+```
+
+The proof checker replays every legal branch independently. The separate
+equity-only quotient uses board symmetries; it does not infer a labelled
+outcome distribution. See [finite exact study](docs/finite-study.md) for
+horizon semantics, resource bounds, and evidence. A budget-limited study
+returns an explicit unresolved status, not partial probabilities.
+
 ## Design
 
 - [Rules and edition differences](docs/rules.md)

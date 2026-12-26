@@ -8,6 +8,8 @@ import { RoomStore } from './rooms.mjs';
 import { puzzles, puzzleConfig } from './puzzles.mjs';
 import { replay, secret } from './audit.mjs';
 import { GameError, isRecord, requireGame } from './rules.mjs';
+import { FINITE_USAGE, runFiniteCommand } from './finite-cli.mjs';
+const USAGE = 'homeward-dice serve [--host 127.0.0.1] [--port 8787] [--data .rooms]\nhomeward-dice demo\nhomeward-dice replay file.json\n' + FINITE_USAGE;
 
 function output(value) {
   console.log(JSON.stringify(value, null, 2));
@@ -42,12 +44,17 @@ try {
       port: { type: 'string' },
       host: { type: 'string' },
       data: { type: 'string' },
-      help: { type: 'boolean', short: 'h' }
+      help: { type: 'boolean', short: 'h' },
+      horizon: { type: 'string' },
+      budget: { type: 'string' },
+      certificate: { type: 'boolean' },
+      quotient: { type: 'boolean' },
+      'certificate-budget': { type: 'string' }
     }
   });
   const [command, file] = positionals;
   if (values.help || command === 'help') {
-    console.log('homeward-dice serve [--host 127.0.0.1] [--port 8787] [--data .rooms]\nhomeward-dice demo\nhomeward-dice replay file.json');
+    console.log(USAGE);
   } else if (command === 'serve') {
     const port = Number(values.port ?? 8787);
     if (!Number.isInteger(port) || port < 0 || port > 65535) throw new Error('Invalid port.');
@@ -65,6 +72,11 @@ try {
     });
   } else if (command === 'demo') {
     demo();
+  } else if (command === 'finite' || command === 'verify-finite') {
+    requireGame(positionals.length === 2, 'finite_input', 'Expected exactly one study or certificate file.');
+    const { result, exitCode } = runFiniteCommand(command, file, values);
+    output(result);
+    process.exitCode = exitCode;
   } else if (command === 'replay' && file) {
     requireGame(statSync(file).size <= 6_000_000, 'replay_size', 'Replay exceeds 6 MB.');
     let bundle;
@@ -79,7 +91,7 @@ try {
     output({ mode: bundle.seed ? 'revealed' : 'prefix', moves: checked.events.length,
       commitment: checked.head.commitment, tip: checked.hash, result: checked.state });
   } else {
-    console.log('homeward-dice serve [--host 127.0.0.1] [--port 8787] [--data .rooms]\nhomeward-dice demo\nhomeward-dice replay file.json');
+    console.log(USAGE);
     if (command && command !== 'help') process.exitCode = 1;
   }
 } catch (error) {

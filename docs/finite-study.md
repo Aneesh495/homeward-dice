@@ -95,3 +95,21 @@ zero and five future rolls, the labelled solver expanded 22,799 states and
 the quotient expanded 6,965 (69.5% fewer), pruning 1,050 duplicate action
 representatives while matching the exact scalar outcome. These are measured
 state counts for this fixture, not a blanket speed or arbitrary horizon claim.
+
+## Offline command interface
+
+From a checkout or installed package, `homeward-dice finite file.json`
+reads a local object containing `config` and `state`. Use `--horizon`
+(0–16), `--budget` (1–100,000) and optional `--certificate` (with
+`--certificate-budget` up to 20,000), or `--quotient` for scalar equity
+only. A successful exact study exits 0; a state/node-budget unresolved
+result emits its JSON status and exits 2. Invalid input exits 1.
+The trusted local position file limit is 1 MB and certificate limit 32 MB.
+
+`homeward-dice verify-finite certificate.json` accepts either the
+certificate object or a complete finite report containing it; verification
+returns the certificate's independently recomputed root mass, not trust
+in the surrounding report. No server initialization is needed for these
+commands. The offline installed-package smoke runs the fixture through
+both exact modes, independently checks the detached witness and compares
+scalar equity. See the README for example commands.
