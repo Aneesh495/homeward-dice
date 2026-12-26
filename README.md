@@ -62,3 +62,8 @@ returns an explicit unresolved status, not partial probabilities.
 - [Walkthroughs](docs/walkthroughs)
 
 Homeward Dice is unrelated to any physical-game publisher. Its closest sibling projects exercise different decisions. [Deedline](https://github.com/Aneesh495/deedline/blob/47aba1d89e03ddeadf3f98fb410169cb74c098ef/README.md) trades property, [Hex Harbor](https://github.com/Aneesh495/hexharbor/blob/20df3086be5042d62041d401f6e0808b0b04ed86/README.md) routes cargo and negotiates with other players, and [Linebound](https://github.com/Aneesh495/linebound/blob/495df719fa3ebdd2da7f370c868f58c35c009eba/README.md) verifies deterministic board tactics.
+
+The offline mathematical study can also be packaged independently with
+`node tools/package-finite-study.mjs /existing/output/directory`.
+Its `homeward-finite` executable has no server or browser modules and
+replays both finite proof formats without registry access.
