@@ -42,7 +42,11 @@ export function exactStudy(cfg, input, budget = 4096) {
   const memo = new Map();
   let missLoops = 0;
   let started = 0;
-  const keyFor = state => positionKey({ ...state, turn: 0, die: 0 });
+  // Pawn labels affect displayed action identity, but not private-lane
+  // transitions, finishing, or equity. Quotient memoized unrolled states by
+  // each seat's position multiset; leave the input and root choices labeled.
+  const keyFor = state => positionKey({ ...state, turn: 0, die: 0,
+    pawns: state.pawns.map(row => row.slice().sort((a, b) => a - b)) });
 
   function post(state) {
     if (state.winner !== null) return state.winner === 0 ? ONE : ZERO;
