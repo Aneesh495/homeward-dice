@@ -7,7 +7,7 @@ const form = byId('setup-form');
 const browserLocal = document.documentElement.dataset.mode === 'browser-local';
 const localTable = browserLocal ? new (await import('./local-table.mjs')).LocalTable() : null;
 if (browserLocal) {
-  form.elements.mode.querySelector('option[value=private]').remove();
+  form.elements.mode.querySelector('option[value=private]')?.remove();
   byId('hosted-note').hidden = false;
 }
 const notes = {
