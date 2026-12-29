@@ -1,5 +1,5 @@
-import { board, nodeAt } from '/core/board.mjs';
-import { SEAT_COLORS } from '/core/rules.mjs';
+import { board, nodeAt } from './core/board.mjs';
+import { SEAT_COLORS } from './core/rules.mjs';
 
 export const byId = id => document.getElementById(id);
 export const cssColors = ['var(--coral)', 'var(--gold)', 'var(--mint)', 'var(--lilac)'];

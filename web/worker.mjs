@@ -1,5 +1,5 @@
-import { exactStudy } from '/core/exact.mjs';
-import { sampleStudy } from '/core/bots.mjs';
+import { exactStudy } from './core/exact.mjs';
+import { sampleStudy } from './core/bots.mjs';
 
 self.addEventListener('message', ({ data: { cfg, state, policy } }) => {
   try {

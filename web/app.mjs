@@ -1,9 +1,15 @@
-import { advance, initial, legalMoves, roll, terminal } from '/core/engine.mjs';
-import { profiles, SEAT_COLORS } from '/core/rules.mjs';
-import { puzzles, puzzleConfig } from '/core/puzzles.mjs';
+import { advance, initial, legalMoves, roll, terminal } from './core/engine.mjs';
+import { profiles, SEAT_COLORS } from './core/rules.mjs';
+import { puzzles, puzzleConfig } from './core/puzzles.mjs';
 import { byId, drawBoard, drawDie, element, highlight, moveText, seatName } from './view.mjs';
 
 const form = byId('setup-form');
+const browserLocal = document.documentElement.dataset.mode === 'browser-local';
+const localTable = browserLocal ? new (await import('./local-table.mjs')).LocalTable() : null;
+if (browserLocal) {
+  form.elements.mode.querySelector('option[value=private]').remove();
+  byId('hosted-note').hidden = false;
+}
 const notes = {
   travel: 'One die, launch on six, capture to the yard, and bounce back on a home overshoot.',
   refuge: 'Marked squares protect pawns. A finish needs the exact number.',
@@ -27,6 +33,7 @@ const profileName = key => profiles[key]?.name ?? 'Custom rules';
 const option = (value, label) => new Option(label, value);
 
 async function request(path, { data, credential } = {}) {
+  if (localTable) return localTable.request(path, data);
   const headers = {};
   if (credential) headers.authorization = 'Bearer ' + credential;
   if (data !== undefined) headers['content-type'] = 'application/json';
@@ -100,7 +107,7 @@ async function create(config, mode, agents, puzzle) {
       try { sessionStorage.setItem('homeward-invites-' + created.id, JSON.stringify(created.invites)); }
       catch { /* The open tab keeps the invites. */ }
     }
-    updateURL(created.id, created.active.token);
+    if (!browserLocal) updateURL(created.id, created.active.token);
     await connect(created.id, created.active.token, mode === 'private' ? created.invites : []);
     if (mode === 'private' && room?.view) showInvites();
   } catch (error) { status(error.message); }
@@ -167,7 +174,7 @@ async function refresh(current, silent = false) {
       if (current.cursor === null) clearStudy();
       render();
     }
-    if (!silent || current.offline) status(value.unavailable ? 'The room journal needs an operator restart.' : '');
+    if (!silent || current.offline) status(value.unavailable ? (browserLocal ? 'The local table stopped. Start a new table.' : 'The room journal needs an operator restart.') : '');
     current.offline = false;
   } catch (error) {
     if (room !== current) return;
@@ -219,7 +226,7 @@ function render() {
   const moves = legalMoves(cfg, state);
   const lesson = puzzles[view.head.label]?.lesson;
   byId('profile-name').textContent = profileName(cfg.profile);
-  byId('live-badge').textContent = (view.mode === 'private' ? 'Private room' : 'Local table') + ' · ' + cfg.seats + ' seats';
+  byId('live-badge').textContent = (browserLocal ? 'Browser-local table' : view.mode === 'private' ? 'Private room' : 'Local table') + ' · ' + cfg.seats + ' seats';
   byId('event-count').textContent = 'Event ' + at + ' / ' + after;
   byId('turn-caption').textContent = !isLive ? 'REPLAY POSITION' : done ? 'RESULT' : 'CURRENT TURN';
   byId('turn').textContent = state.draw ? 'Draw' :
@@ -325,7 +332,7 @@ function analyze() {
   const policy = byId('policy').value;
   output.textContent = 'Evaluating position…';
   byId('analyze').disabled = true;
-  const current = new Worker('/worker.mjs', { type: 'module' });
+  const current = new Worker(new URL('./worker.mjs', import.meta.url), { type: 'module' });
   worker = current;
   const reportError = message => {
     if (worker !== current) return;
@@ -439,5 +446,7 @@ function inviteFromURL() {
   const match = location.hash.match(/^#room=([0-9a-f]{24})\.([0-9a-f]{48})$/);
   if (match) connect(match[1], match[2]);
 }
-window.addEventListener('hashchange', inviteFromURL);
-inviteFromURL();
+if (!browserLocal) {
+  window.addEventListener('hashchange', inviteFromURL);
+  inviteFromURL();
+}

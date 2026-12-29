@@ -4,6 +4,9 @@ A Ludo table and strategy lab. Play locally, invite two to four players to a pri
 
 ## Play
 
+The browser-local build runs the original Ludo engine, bots, study worker and version-one replay receipts entirely in a tab. Build it with `node tools/build-pages.mjs`, then serve `build/pages` over HTTP. Private rooms and disk-backed persistence remain available only in the local Node server. Closing the browser-local tab clears the table.
+
+
 Install Node.js 24. From a checkout, run `node src/cli.mjs serve` and open the printed address. The game runs on your machine without a network connection or dependency install.
 
 From the [GitHub Release](https://github.com/Aneesh495/homeward-dice/releases), download the package and run:
