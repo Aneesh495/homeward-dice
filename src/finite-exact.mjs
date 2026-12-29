@@ -24,20 +24,20 @@ function fraction(numerator, denominator) {
     probability: Number(numerator * 1_000_000_000n / denominator) / 1e9 };
 }
 
-export function validateFinitePosition(cfg, state) {
+export function validateFinitePosition(cfg, state, { allowHypotheticalMiss = false } = {}) {
   const goal = board(cfg).goal;
   requireGame(state && whole(state.turn, 0, 1) && whole(state.die, 0, 6) &&
     whole(state.rolls, 0, MAX_ROLLS) && (state.winner === null || whole(state.winner, 0, 1)) &&
     typeof state.draw === 'boolean' && !(state.draw && state.winner !== null) &&
     Array.isArray(state.pawns) && state.pawns.length === 2 &&
-    state.pawns.every(row => Array.isArray(row) && row.length === cfg.pieces &&
-      row.every(position => whole(position, -1, goal))),
+    Array.from(state.pawns).every(row => Array.isArray(row) && row.length === cfg.pieces &&
+      Array.from(row).every(position => whole(position, -1, goal))),
   'invalid_state', 'Expected a structurally valid two-seat study position.', 422);
   const finished = state.pawns.map(row => row.every(position => position === goal));
   requireGame(finished.every((won, seat) => won === (state.winner === seat)) &&
     (terminal(state) || state.die !== 0 || state.rolls < MAX_ROLLS),
   'invalid_state', 'Winner or draw phase disagrees with the position.', 422);
-  requireGame(terminal(state) || state.die === 0 || legalMoves(cfg, state).length > 0,
+  requireGame(allowHypotheticalMiss || terminal(state) || state.die === 0 || legalMoves(cfg, state).length > 0,
     'invalid_state', 'A pending die must offer a legal move.', 422);
 }
 

@@ -1,5 +1,7 @@
 # Finite exact board-game study
 
+The older eventual private-lane analysis also validates the two-seat position geometry and terminal labels before returning equity. For compatibility with the strategy lab, a hypothetical held face with no legal pawn produces the corresponding unrolled eventual report and no choices; the finite solver instead requires a legal pending move, because it represents actual reducer transitions.
+
 The existing eventual private-lane solver removes miss cycles analytically.
 It deliberately ignores the game draw cap. The separate
 `finiteStudy(config, state, { horizon, budget })` in `src/finite-exact.mjs`
