@@ -21,11 +21,22 @@ const server = createServer(async (request, response) => {
   } catch { response.writeHead(404).end(); }
 });
 await new Promise(resolve => server.listen(0,'127.0.0.1',resolve));
-const origin = 'http://127.0.0.1:' + server.address().port;
+const production = process.argv.includes('--production');
+const origin = production ? 'https://aneesh495.github.io' : 'http://127.0.0.1:' + server.address().port;
 const executablePath = [process.env.HOMEWARD_CHROME,'/usr/bin/google-chrome','/usr/bin/chromium'].filter(Boolean).find(existsSync);
 let browser;
 const errors=[], unexpected=[];
 try {
+  if (production) {
+    const expected = await readFile(new URL('app.mjs', root));
+    let matching = false;
+    for (let n=0; n<6 && !matching; n++) {
+      const response = await fetch(origin + prefix + 'app.mjs', {cache:'no-store', signal:AbortSignal.timeout(10000)}).catch(()=>null);
+      matching = response?.ok === true && expected.equals(Buffer.from(await response.arrayBuffer()));
+      if (!matching && n<5) await new Promise(resolve=>setTimeout(resolve,5000));
+    }
+    assert.equal(matching,true,'live application must match the tested revision');
+  }
   browser=await chromium.launch({executablePath,headless:true});
   async function pageFor(viewport) {
     const context=await browser.newContext({viewport,acceptDownloads:true});
@@ -75,7 +86,7 @@ try {
   assert.equal(await mobile.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false);
   assert.deepEqual(errors,[]);
   assert.deepEqual(unexpected,[]);
-  console.log('Hosted browser: local-only setup, real puzzle play, exact and sampled analyses, replay verification, desktop/mobile, no external requests.');
+  console.log((production ? 'Production browser:' : 'Hosted browser:') + ' local-only setup, real puzzle play, exact and sampled analyses, replay verification, desktop/mobile, no external requests.');
 } finally {
   await browser?.close();
   await new Promise(resolve=>server.close(resolve));
