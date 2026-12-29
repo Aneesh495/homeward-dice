@@ -9,5 +9,6 @@ for (const name of ['board','rules','engine','puzzles','bots','exact','finite-ex
   await copyFile(new URL('../src/' + name + '.mjs', import.meta.url), new URL('core/' + name + '.mjs', out));
 }
 const html = await readFile(new URL('../web/index.html', import.meta.url), 'utf8');
-await writeFile(new URL('index.html', out), html.replace('<html lang="en">', '<html lang="en" data-mode="browser-local">'));
+await writeFile(new URL('index.html', out), html.replace('<html lang="en">', '<html lang="en" data-mode="browser-local">')
+  .replace('<option value="private">Private room</option>', ''));
 await writeFile(new URL('.nojekyll', out), '');

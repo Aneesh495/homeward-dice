@@ -40,8 +40,8 @@ try {
     return page;
   }
   const page=await pageFor({width:1440,height:900});
-  assert.equal(await page.locator('select[name=mode] option').count(),1);
   await page.getByText('Play in this tab with the original rules', {exact:false}).waitFor();
+  assert.equal(await page.locator('select[name=mode] option').count(),1);
   await page.getByRole('button',{name:'Open position'}).nth(0).click();
   await page.locator('#roll').click();
   await page.getByRole('button',{name:'Pawn 3 · finish'}).waitFor();
