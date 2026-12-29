@@ -1,6 +1,7 @@
 import { board } from './board.mjs';
 import { applyMove, legalMoves, positionKey } from './engine.mjs';
 import { requireGame, whole } from './rules.mjs';
+import { validateFinitePosition } from './finite-exact.mjs';
 
 function gcd(a, b) {
   while (b) [a, b] = [b, a % b];
@@ -35,10 +36,15 @@ const ONE = new Fraction(1n);
 export function exactStudy(cfg, input, budget = 4096) {
   requireGame(whole(budget, 1, 4096), 'exact_budget', 'Exact state budget must be an integer 1–4096.', 422);
   const graph = board(cfg);
-  const underBudget = cfg.seats === 2 && cfg.rules.home !== 'bounce' &&
-    input.pawns.flat().every(token => token >= cfg.track - 1) &&
+  const scope = 'Exact study needs two private-lane seats, exact or clamp entry, and at most 14 remaining steps.';
+  requireGame(cfg.seats === 2 && cfg.rules.home !== 'bounce', 'outside_exact_slice', scope);
+  // Eventual analysis historically accepts a hypothetical face with no moves
+  // and answers the corresponding unrolled position. The finite exact
+  // solver still requires an actual legal pending move.
+  validateFinitePosition(cfg, input, { allowHypotheticalMiss: true });
+  const underBudget = input.pawns.flat().every(token => token >= cfg.track - 1) &&
     input.pawns.flat().reduce((sum, token) => sum + graph.goal - token, 0) <= 14;
-  requireGame(underBudget, 'outside_exact_slice', 'Exact study needs two private-lane seats, exact or clamp entry, and at most 14 remaining steps.');
+  requireGame(underBudget, 'outside_exact_slice', scope);
   const memo = new Map();
   let missLoops = 0;
   let started = 0;
