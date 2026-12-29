@@ -7,7 +7,7 @@ const types = {
   html: 'text/html; charset=utf-8', css: 'text/css; charset=utf-8',
   mjs: 'text/javascript; charset=utf-8', svg: 'image/svg+xml'
 };
-const browserModules = new Set(['board', 'rules', 'engine', 'puzzles', 'bots', 'exact']);
+const browserModules = new Set(['board', 'rules', 'engine', 'puzzles', 'bots', 'exact', 'finite-exact']);
 const webFiles = new Set(['index.html', 'app.mjs', 'view.mjs', 'worker.mjs', 'style.css', 'favicon.svg']);
 const headers = {
   'cache-control': 'no-store',
