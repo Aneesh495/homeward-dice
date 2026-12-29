@@ -61,6 +61,25 @@ export function exactStudy(cfg, input, budget = 4096) {
     return scored.reduce((a, b) => (state.turn === 0 ? b.value.above(a.value) : a.value.above(b.value)) ? b : a).value;
   }
 
+  // In a private lane, legal moves from the same position differ only
+  // in the pawn label. Their successor multisets, extra turns and values
+  // coincide. Score one representative inside recursion; keep every
+  // labeled root choice in the returned analysis.
+  function bestInternal(state, actions) {
+    let seen = 0;
+    let value;
+    for (const move of actions) {
+      const bit = 1 << (move.from - (cfg.track - 1));
+      if (seen & bit) continue;
+      seen |= bit;
+      const candidate = post(applyMove(cfg, state, move));
+      if (value === undefined || (state.turn === 0 ? candidate.above(value) : value.above(candidate))) {
+        value = candidate;
+      }
+    }
+    return value;
+  }
+
   function solve(state) {
     const key = keyFor(state);
     if (memo.has(key)) return memo.get(key);
@@ -73,7 +92,7 @@ export function exactStudy(cfg, input, budget = 4096) {
       for (let die = 1; die <= 6; die++) {
         const pending = { ...state, turn, die, rolls: 0, draw: false };
         const actions = legalMoves(cfg, pending);
-        if (actions.length) sums[turn] = sums[turn].plus(best(pending, choices(pending, actions)));
+        if (actions.length) sums[turn] = sums[turn].plus(bestInternal(pending, actions));
         else if (die === 6 && cfg.rules.six) stay[turn]++;
         else pass[turn]++;
       }
