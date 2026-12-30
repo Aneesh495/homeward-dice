@@ -16,12 +16,20 @@ export function terminal(state) {
   return state.winner !== null || state.draw;
 }
 
+const noOccupants = Object.freeze([]);
+
 function occupants(graph, pawns) {
-  const cells = Array.from({ length: graph.ring.length }, () => []);
+  // At most 16 pawns can occupy the shared ring. Materialize only
+  // occupied cells, preserving seat/pawn encounter order within each.
+  const cells = new Map();
   for (let seat = 0; seat < pawns.length; seat++) {
     for (let pawn = 0; pawn < pawns[seat].length; pawn++) {
       const node = nodeAt(graph, seat, pawns[seat][pawn]);
-      if (node.kind === 'track') cells[node.number].push({ seat, pawn });
+      if (node.kind === 'track') {
+        let entries = cells.get(node.number);
+        if (!entries) cells.set(node.number, entries = []);
+        entries.push({ seat, pawn });
+      }
     }
   }
   return cells;
@@ -66,9 +74,9 @@ export function legalMoves(cfg, state, die = state.die) {
     }
     if (to === from) continue;
     const nodes = path.map(position => graph.routes[turn][position]);
-    if (rules.blockade && nodes.some(node => node.kind === 'track' && blockedByStack(cells[node.number], turn))) continue;
+    if (rules.blockade && nodes.some(node => node.kind === 'track' && blockedByStack(cells.get(node.number) ?? noOccupants, turn))) continue;
     const node = nodeAt(graph, turn, to);
-    const cell = node.kind === 'track' ? cells[node.number] : [];
+    const cell = node.kind === 'track' ? cells.get(node.number) ?? noOccupants : noOccupants;
     const safe = rules.safe && node.kind === 'track' && graph.safe.includes(node.number);
     if (!rules.stack && node.kind !== 'home' &&
        (node.kind === 'lane' ? row.includes(to) : cell.some(entry => entry.seat === turn))) continue;
