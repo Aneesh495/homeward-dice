@@ -1,4 +1,4 @@
-import { advance, legalMoves, roll, terminal } from './engine.mjs';
+import { applyMove, legalMoves, roll, terminal } from './engine.mjs';
 import { config, requireGame, whole } from './rules.mjs';
 import { FINITE_LIMITS, validateFinitePosition } from './finite-exact.mjs';
 
@@ -97,7 +97,7 @@ export function finiteEquityQuotient(inputConfig, root, { horizon = 6, budget = 
         }
         positions.add(move.from);
         stats.transitions++;
-        const next = advance(cfg, s, move.pawn);
+        const next = applyMove(cfg, s, move);
         const candidate = value(next, remaining);
         if (evidence) edges.push(edge({ from: move.from, pawn: move.pawn }, next, remaining));
         if (result === undefined || candidate > result) {
@@ -128,7 +128,7 @@ export function finiteEquityQuotient(inputConfig, root, { horizon = 6, budget = 
     const result = value(rootState, horizon);
     const actions = !terminal(root) && root.die ? legalMoves(cfg, root).map(move => {
       stats.transitions++;
-      return { pawn: move.pawn, value: value(advance(cfg, root, move.pawn), horizon) };
+      return { pawn: move.pawn, value: value(applyMove(cfg, root, move), horizon) };
     }) : [];
     const optimalPawns = actions.filter(action => action.value === result).map(action => action.pawn);
     return { ...meta, status: 'exact', ...stats, equity: vector(result),

@@ -1,5 +1,5 @@
 import { board } from './board.mjs';
-import { advance, legalMoves, positionKey, roll, terminal } from './engine.mjs';
+import { applyMove, legalMoves, positionKey, roll, terminal } from './engine.mjs';
 import { config, MAX_ROLLS, requireGame, whole } from './rules.mjs';
 
 export const FINITE_LIMITS = Object.freeze({ horizon: 16, states: 100_000, certificateNodes: 20_000 });
@@ -103,7 +103,7 @@ export function finiteStudy(inputConfig, inputState, { horizon = 6, budget = 20_
   function options(state, remaining) {
     return legalMoves(cfg, state).map(move => {
       stats.transitions++;
-      const child = advance(cfg, state, move.pawn);
+      const child = applyMove(cfg, state, move);
       return { pawn: move.pawn, child: evidence ? finiteNodeId(child, remaining) : null,
         counts: solve(child, remaining) };
     });
