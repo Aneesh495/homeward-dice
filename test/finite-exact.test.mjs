@@ -190,3 +190,32 @@ test('budget exhaustion never exposes partial equity; same position at different
   assert.throws(() => finiteStudy(c,s,{budget:0}), { code:'finite_budget' });
   assert.throws(() => finiteStudy(c,{...s,die:4}), { code:'invalid_state' });
 });
+
+
+test('sparse ring occupancy preserves literal full-track play for every profile', () => {
+  let state=0xabc12;
+  const next=()=>state=(Math.imul(state,1664525)+1013904223)>>>0;
+  let rollsChecked=0, movesChecked=0;
+  for(const profile of profiles){
+    const c=config({version:1,profile,seats:2,pieces:4,track:52,homeLength:6});
+    for(let trial=0;trial<8;trial++){
+      let position=initial(c,trial%2);
+      for(let i=0;i<160 && position.winner===null&&!position.draw;i++){
+        const face=1+next()%6;
+        const actual=roll(c,position,face), expected=tinyRoll(c,position,face);
+        assert.deepEqual(actual,expected);
+        rollsChecked++;
+        if(!actual.die){position=actual;continue;}
+        const options=tinyMoves(c,actual);
+        assert.deepEqual(legalMoves(c,actual).map(x=>x.pawn), options.map(([pawn])=>pawn));
+        for(const [pawn,after] of options){
+          assert.deepEqual(advance(c,actual,pawn),after);
+          movesChecked++;
+        }
+        position=advance(c,actual,options[next()%options.length][0]);
+      }
+    }
+  }
+  assert.ok(rollsChecked>3000 && movesChecked>3000);
+  console.log('sparse ring full-track literal controls:',rollsChecked,'rolls',movesChecked,'moves');
+});
